@@ -1,0 +1,2763 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#202b40">
+<title>ゲヴィネン | Gewinnen</title>
+<style>
+:root {
+  color-scheme:light;
+  --navy:#253247;
+  --ink:#263044;
+  --muted:#696a66;
+  --paper:#f8f6f0;
+  --line:#d8d3c7;
+  --gold:#977238;
+  --serif:"Baskervville","Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif CJK JP","Yu Mincho",YuMincho,"Hiragino Mincho ProN",serif;
+  --sans:"Inter","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  color:var(--ink);
+  font:14px/1.6 var(--sans);
+  background:radial-gradient(ellipse at 45% 0%,#faf9f5 0,transparent 68%),#f3f1ea;
+}
+
+button,select,input {
+  font:inherit;
+  color:inherit;
+}
+
+button,select {
+  cursor:pointer;
+}
+
+button {
+  border:0;
+  background:none;
+}
+
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible {
+  outline:3px solid #bd8936;
+  outline-offset:3px;
+}
+
+button:disabled {
+  cursor:default;
+  opacity:.5;
+}
+
+button {
+  touch-action:manipulation;
+}
+
+h1,h2,h3,p {
+  margin:0;
+}
+
+svg.icon {
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.65;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex:none;
+}
+
+.defs {
+  position:absolute;
+  width:0;
+  height:0;
+  overflow:hidden;
+}
+
+.wrap {
+  width:min(1096px,calc(100% - 72px));
+  margin-inline:auto;
+}
+
+.topbar {
+  background:#202b40;
+  color:#faf6e9;
+  border-bottom:2px solid #a68752;
+}
+
+.topbar .wrap {
+  display:flex;
+  align-items:center;
+  height:64px;
+  gap:54px;
+}
+
+.brand {
+  display:inline-flex;
+  align-items:center;
+  gap:11px;
+  font:600 23px/1 Georgia,var(--serif);
+  letter-spacing:.115em;
+  text-transform:uppercase;
+}
+
+.brand .brandmark {
+  width:37px;
+  height:42px;
+  color:#e4c590;
+}
+
+.topbar nav {
+  display:flex;
+  align-self:stretch;
+  gap:26px;
+}
+
+.navitem {
+  position:relative;
+  color:#c6cbd3;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  font-size:13px;
+  padding:0 2px;
+  letter-spacing:.05em;
+}
+
+.navitem.active {
+  color:#fff6df;
+}
+
+.navitem.active:after {
+  content:"";
+  position:absolute;
+  height:3px;
+  background:#d9b775;
+  bottom:-2px;
+  left:0;
+  right:0;
+}
+
+.navitem:hover,.audio:hover {
+  color:white;
+}
+
+.navitem .icon {
+  width:16px;
+  height:16px;
+}
+
+.audio {
+  margin-left:auto;
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border:1px solid #66708066;
+  border-radius:5px;
+  color:#e1d9c6;
+}
+
+.intro {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  padding:29px 0 24px;
+}
+
+.titles {
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.titles h1 {
+  font:700 clamp(30px,3vw,39px)/1.28 var(--serif);
+  letter-spacing:.09em;
+}
+
+.modepill {
+  font-size:11px;
+  font-weight:600;
+  color:#6a5636;
+  background:#eae4d7;
+  border:1px solid #d8cebd;
+  border-radius:4px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:2px 9px;
+  white-space:nowrap;
+}
+
+.modepill .icon {
+  width:13px;
+  height:13px;
+}
+
+.intro p {
+  color:var(--muted);
+  font-size:13px;
+  letter-spacing:.035em;
+  margin-top:6px;
+}
+
+.outlinebtn,.solidbtn {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  min-height:39px;
+  padding:7px 15px;
+  border-radius:5px;
+  font-weight:600;
+  font-size:13px;
+}
+
+.outlinebtn {
+  border:1px solid #bfb9ab;
+  background:#fbfaf6;
+}
+
+.outlinebtn:hover {
+  background:#ede9de;
+}
+
+.solidbtn {
+  background:var(--navy);
+  color:#fffaf0;
+}
+
+.solidbtn:hover {
+  background:#384863;
+}
+
+.outlinebtn .icon,.solidbtn .icon {
+  width:16px;
+  height:16px;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 318px;
+  gap:22px;
+  align-items:start;
+}
+
+.card {
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fbfaf6;
+  box-shadow:0 2px 5px #24271e08;
+}
+
+.arena {
+  overflow:hidden;
+}
+
+.player {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:11px 22px;
+  gap:10px;
+  min-height:51px;
+  background:#fbfaf6;
+}
+
+.namegroup,.layerlabel,.paneltitle,.tag,.playercount,.legend span,.logline,.sidehead,.pickhint {
+  display:flex;
+  align-items:center;
+}
+
+.namegroup {
+  gap:10px;
+}
+
+.namegroup strong {
+  font:700 16px/1.5 var(--serif);
+  letter-spacing:.08em;
+}
+
+.army-dot {
+  width:16px;
+  height:16px;
+  transform:rotate(45deg);
+  border-radius:2px;
+  display:inline-grid;
+  place-items:center;
+  box-shadow:inset 0 0 0 2px #fbfaf5,inset 0 0 0 3px #c2ad82;
+  border:1px solid #a88e60;
+  background:#ede4c8;
+}
+
+.army-dot.black {
+  background:#334157;
+  box-shadow:inset 0 0 0 2px #334157,inset 0 0 0 3px #a89a7f;
+  border-color:#394456;
+}
+
+.tag {
+  font:600 10px/1.65 var(--sans);
+  border:1px solid #d6d2c8;
+  background:#eeece5;
+  border-radius:3px;
+  padding:0 6px;
+  letter-spacing:.035em;
+  color:#686b6d;
+}
+
+.layerlabel {
+  gap:5px;
+  color:#465167;
+  font-size:12px;
+  position:relative;
+}
+
+.layerlabel>.icon {
+  width:16px;
+}
+
+.layerlabel select {
+  background:transparent;
+  border:0;
+  appearance:none;
+  padding:4px 19px 4px 0;
+  font-weight:600;
+}
+
+.layerlabel .chev {
+  pointer-events:none;
+  position:absolute;
+  right:1px;
+  width:12px;
+  height:12px;
+}
+
+.playercount {
+  gap:6px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.playercount b {
+  font:600 16px Georgia,serif;
+  color:#40495a;
+}
+
+.topplayer {
+  border-bottom:1px solid var(--line);
+}
+
+.bottomplayer {
+  border-top:1px solid var(--line);
+}
+
+.bottomplayer .tag {
+  color:#675c41;
+  background:#f1ecdf;
+  border-color:#dcd3bc;
+}
+
+.tabletop {
+  padding:18px clamp(14px,3vw,44px) 16px;
+  background:radial-gradient(ellipse at 50% 40%,#eae6da 8%,#e3dfd2 100%);
+  position:relative;
+  isolation:isolate;
+}
+
+.tabletop:before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:repeating-linear-gradient(108deg,#fff3 0 1px,transparent 1px 4px),repeating-linear-gradient(20deg,#7e6c4610 0 1px,transparent 1px 5px);
+  opacity:.35;
+}
+
+.frame {
+  --rail:clamp(18px,1.8vw,25px);
+  position:relative;
+  isolation:isolate;
+  width:min(100%,548px);
+  aspect-ratio:1;
+  margin:auto;
+  padding:var(--rail);
+  background:repeating-linear-gradient(1deg,transparent 0 3px,#9ea5a70c 4px,transparent 5px 8px),linear-gradient(120deg,#344255,#263246 62%,#344254);
+  border:2px solid #9d8255;
+  border-radius:3px;
+  box-shadow:0 2px 0 1px #615039,0 7px 12px #29251640,inset 0 0 0 2px #d9c593,inset 0 0 0 4px #445062,inset 0 0 0 5px #9b8a68;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(9,1fr);
+  grid-template-rows:repeat(9,1fr);
+  height:100%;
+  outline:1.5px solid #a99468;
+}
+
+.axis {
+  position:absolute;
+  display:grid;
+  color:#e3d7bb;
+  font:11px/1 Georgia,serif;
+  text-align:center;
+  align-items:center;
+}
+
+.axis.cols {
+  top:4px;
+  left:var(--rail);
+  right:var(--rail);
+  height:calc(var(--rail) - 5px);
+  grid-template-columns:repeat(9,1fr);
+}
+
+.axis.rows {
+  top:var(--rail);
+  bottom:var(--rail);
+  left:3px;
+  width:calc(var(--rail) - 4px);
+  grid-template-rows:repeat(9,1fr);
+}
+
+.axis.bottom {
+  top:auto;
+  bottom:3px;
+}
+
+.axis.right {
+  left:auto;
+  right:3px;
+}
+
+.corner {
+  color:#d8be88;
+  position:absolute;
+  width:calc(var(--rail) - 7px);
+  height:calc(var(--rail) - 7px);
+  top:4px;
+  left:4px;
+}
+
+.corner.tr {
+  left:auto;
+  right:4px;
+  transform:rotate(90deg);
+}
+
+.corner.br {
+  left:auto;
+  top:auto;
+  right:4px;
+  bottom:4px;
+  transform:rotate(180deg);
+}
+
+.corner.bl {
+  top:auto;
+  bottom:4px;
+  transform:rotate(270deg);
+}
+
+.cell {
+  position:relative;
+  min-width:0;
+  min-height:0;
+  display:grid;
+  place-items:center;
+  padding:0;
+  background-color:#e8dfc8;
+  background-image:linear-gradient(120deg,#fff2,transparent 54%,#93805d10),repeating-linear-gradient(5deg,transparent 0 4px,#ddd1ba44 5px,transparent 6px 10px);
+  box-shadow:inset 0 0 0 .5px #6c624d64;
+  border-radius:0;
+}
+
+.cell.cool {
+  background-color:#758398;
+  background-image:linear-gradient(145deg,#b4bfcd26,transparent 55%,#384a682b),repeating-linear-gradient(5deg,transparent 0 4px,#35475d0f 5px,transparent 6px 10px);
+}
+
+.cell.mid {
+  background-color:#eee6d5;
+}
+
+.cell.mid.alt {
+  background-color:#e8dfcc;
+}
+
+.cell.upper {
+  background-color:#e0e6e6;
+}
+
+.cell.upper.alt {
+  background-color:#cbd6d9;
+}
+
+.cell:hover,.cell:focus-visible {
+  z-index:2;
+  box-shadow:inset 0 0 0 2px #a3864b;
+}
+
+.cell.last:before {
+  content:"";
+  position:absolute;
+  inset:2px;
+  border:1px solid #a37c37;
+  pointer-events:none;
+}
+
+.cell.selected {
+  z-index:1;
+  background-color:#d4ba78;
+  box-shadow:inset 0 0 0 3px #987032;
+}
+
+.cell.move:after {
+  content:"";
+  position:absolute;
+  width:21%;
+  aspect-ratio:1;
+  background:#3e706d;
+  border:1px solid #f3f1d3;
+  border-radius:50%;
+  box-shadow:0 0 0 3px #718f704d;
+  pointer-events:none;
+}
+
+.cell.attack:after {
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:2px dashed #9c473c;
+  border-radius:9px;
+  pointer-events:none;
+}
+
+.cell.heal:after {
+  content:"";
+  position:absolute;
+  inset:3px;
+  border:2px dashed #477b64;
+  border-radius:9px;
+  pointer-events:none;
+}
+
+.cell .trapmark {
+  position:absolute;
+  bottom:1px;
+  left:2px;
+  font-size:10px;
+  color:#773b32;
+}
+
+.cell .coin {
+  width:87%;
+  height:87%;
+  pointer-events:none;
+  filter:drop-shadow(0 2px 1px #251c175c);
+  position:relative;
+}
+
+.cell:focus-visible {
+  outline-offset:-2px;
+}
+
+.cell.wounded .coin {
+  filter:drop-shadow(0 1px 1px #2118) saturate(.68);
+}
+
+.health {
+  position:absolute;
+  width:44%;
+  height:3px;
+  background:#644b43;
+  bottom:6%;
+  border-radius:2px;
+  overflow:hidden;
+}
+
+.health i {
+  display:block;
+  height:100%;
+  background:#c5624f;
+}
+
+.coin {
+  overflow:visible;
+  flex:none;
+}
+
+.white {
+  --rim1:#f5ead3;
+  --rim2:#ae9566;
+  --rim3:#f1deaf;
+  --rim4:#8b764e;
+  --face1:#fffbec;
+  --face2:#e7d9b8;
+  --face3:#d2bd91;
+  --etch:#52452f;
+  --edge:#705b3c;
+  --inner:#b69b68;
+  --accent:#9e7941;
+}
+
+.black {
+  --rim1:#cfb989;
+  --rim2:#76633f;
+  --rim3:#d0b37c;
+  --rim4:#504633;
+  --face1:#535f70;
+  --face2:#334055;
+  --face3:#233044;
+  --etch:#f4e6c8;
+  --edge:#222b3b;
+  --inner:#9c8d70;
+  --accent:#ccb17b;
+}
+
+.legend {
+  display:flex;
+  gap:15px;
+  align-items:center;
+  justify-content:center;
+  color:#64655e;
+  font-size:10px;
+  margin-top:11px;
+  line-height:1.4;
+}
+
+.legend span {
+  gap:5px;
+}
+
+.legend i {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#487977;
+}
+
+.legend .target {
+  background:transparent;
+  border:1.5px dashed #994c3b;
+  width:10px;
+  height:10px;
+  border-radius:3px;
+}
+
+.boardhint {
+  border-top:1px solid #e3dfd5;
+  background:#f5f3ec;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:10px 14px;
+  font-size:12px;
+  color:#65665d;
+}
+
+.boardhint .icon {
+  width:15px;
+  height:15px;
+  color:#847244;
+}
+
+aside {
+  display:grid;
+  gap:15px;
+  min-width:0;
+}
+
+.panel {
+  overflow:hidden;
+}
+
+.panelinner {
+  padding:16px 19px;
+}
+
+.paneltitle {
+  gap:8px;
+  font:700 16px/1.5 var(--serif);
+  letter-spacing:.07em;
+}
+
+.paneltitle .icon {
+  width:18px;
+  height:18px;
+  color:#8c7348;
+}
+
+.turncard {
+  position:relative;
+  overflow:hidden;
+  border-radius:9px;
+  background:linear-gradient(118deg,#2b3950,#223047 84%);
+  color:#f6f1e4;
+  padding:18px 21px 19px;
+  border:1px solid #263147;
+  box-shadow:0 3px 7px #232f4021;
+  isolation:isolate;
+}
+
+.turncard:before {
+  position:absolute;
+  content:"";
+  z-index:-1;
+  width:158px;
+  height:158px;
+  right:-80px;
+  top:-71px;
+  transform:rotate(45deg);
+  border:1px solid #e5c38224;
+  box-shadow:0 0 0 5px #26344a,0 0 0 6px #d4b88124,0 0 0 16px #26344a,0 0 0 17px #d4b88124,0 0 0 23px #26344a,0 0 0 24px #d4b88124;
+}
+
+.turntop,.sidehead,.remaining,.pieceheading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.turntop {
+  color:#e7d7b8;
+  font-size:11px;
+  letter-spacing:.08em;
+}
+
+.turntop>span:first-child {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.turntop .icon {
+  width:15px;
+  height:15px;
+}
+
+.turnnumber {
+  font:12px Georgia,var(--serif);
+  letter-spacing:.04em;
+}
+
+.turncard h2 {
+  font:700 26px/1.45 var(--serif);
+  letter-spacing:.09em;
+  margin:9px 0 11px;
+}
+
+.remaining {
+  border-top:1px solid #b4b8c238;
+  padding-top:11px;
+  font-size:12px;
+  color:#ece8df;
+}
+
+.gemcount {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+.gemcount svg {
+  width:14px;
+  height:19px;
+}
+
+.gemcount b {
+  font:500 14px Georgia,serif;
+  color:#eee3c9;
+  margin-left:6px;
+}
+
+.endbtn {
+  margin-top:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  width:100%;
+  border-radius:4px;
+  border:1px solid #dbcca8;
+  background:#f1e6ce;
+  color:#393b3e;
+  font-weight:650;
+  letter-spacing:.045em;
+  padding:9px;
+  font-size:13px;
+}
+
+.endbtn .icon {
+  width:17px;
+  height:17px;
+}
+
+.endbtn:hover:enabled {
+  background:#fff3da;
+}
+
+.piecehead,.loghead {
+  padding:13px 17px;
+  border-bottom:1px solid #dfdbd2;
+}
+
+.sidehead small {
+  font-size:10px;
+  color:#81785f;
+}
+
+.guidebtn {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  color:#756b54;
+  font-size:11px;
+  padding:4px 0 4px 6px;
+}
+
+.guidebtn .icon {
+  width:12px;
+  height:12px;
+}
+
+.pieces {
+  padding:2px 17px 4px;
+}
+
+.piecerow {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:8px 0;
+  min-height:47px;
+}
+
+.piecerow+.piecerow {
+  border-top:1px solid #e7e2d8;
+}
+
+.mini-coin {
+  width:33px;
+  height:33px;
+}
+
+.pname {
+  font:700 15px/1.3 var(--serif);
+  letter-spacing:.06em;
+}
+
+.role {
+  font-size:11px;
+  color:#6f7069;
+}
+
+.piecerow .role {
+  margin-left:auto;
+}
+
+.piece-detail {
+  padding:14px 17px 16px;
+}
+
+.detailtitle {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.detailtitle .coin {
+  height:42px;
+  width:42px;
+}
+
+.detailtitle small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.detailtitle h3 {
+  font:700 17px var(--serif);
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:4px;
+  margin:12px 0 8px;
+}
+
+.stats span {
+  text-align:center;
+  background:#f0ede5;
+  border-radius:3px;
+  padding:5px;
+  font-size:10px;
+  color:#656458;
+}
+
+.stats b {
+  display:block;
+  font:600 16px Georgia,var(--serif);
+  color:var(--ink);
+}
+
+.detailtext {
+  color:#5d605e;
+  font-size:12px;
+}
+
+.manaline {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  font-size:11px;
+  color:#675b40;
+  margin:8px 0;
+}
+
+.bar {
+  flex:1;
+  background:#e0d9c8;
+  border-radius:10px;
+  height:5px;
+  overflow:hidden;
+}
+
+.bar i {
+  display:block;
+  background:#a78a58;
+  height:100%;
+}
+
+.plainbtn {
+  border:1px solid var(--line);
+  background:#eee9dc;
+  border-radius:4px;
+  padding:5px 10px;
+  font-size:12px;
+  margin-top:8px;
+}
+
+.loghead {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.loghead small {
+  font-size:10px;
+  color:#797971;
+}
+
+.history {
+  max-height:156px;
+  overflow:auto;
+  scrollbar-width:thin;
+  padding:3px 17px 7px;
+}
+
+.logline {
+  align-items:flex-start;
+  gap:8px;
+  font-size:11px;
+  color:#5c605e;
+  padding:8px 0;
+  border-bottom:1px solid #e8e4db;
+}
+
+.logline:last-child {
+  border-bottom:0;
+}
+
+.lognum {
+  font:12px/1.7 Georgia,var(--serif);
+  padding:0 5px;
+  background:#eeeae0;
+  color:#786747;
+  border-radius:2px;
+  white-space:nowrap;
+}
+
+.foot {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:12px;
+  padding:22px 0 26px;
+  color:#827b6a;
+  font:12px/1.4 Georgia,var(--serif);
+  letter-spacing:.12em;
+}
+
+.foot:before,.foot:after {
+  content:"";
+  height:1px;
+  width:42px;
+  background:#c8c0ae;
+}
+
+.foot .icon {
+  width:13px;
+  height:13px;
+}
+
+dialog {
+  border:1px solid #b5aa91;
+  border-radius:10px;
+  padding:0;
+  width:min(500px,calc(100% - 28px));
+  max-height:min(86dvh,780px);
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:0 20px 70px #07111a48;
+}
+
+dialog::backdrop {
+  background:#15213397;
+}
+
+dialog>header {
+  position:sticky;
+  top:0;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 21px;
+  border-bottom:1px solid var(--line);
+  background:var(--paper);
+}
+
+dialog h2 {
+  font:700 22px var(--serif);
+  letter-spacing:.06em;
+}
+
+.close {
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+}
+
+.close:hover {
+  background:#eae7de;
+}
+
+.dbody {
+  padding:17px 21px 22px;
+}
+
+.dbody p,.dbody li {
+  font-size:13px;
+  line-height:1.8;
+}
+
+.dbody ul,.dbody ol {
+  padding-left:1.5em;
+}
+
+.dbody h3,.dbody summary {
+  font:700 15px/1.6 var(--serif);
+}
+
+.dbody h3 {
+  margin:15px 0 4px;
+}
+
+.dbody h3:first-child {
+  margin-top:0;
+}
+
+.dbody details {
+  border-top:1px solid var(--line);
+  padding:11px 0 0;
+  margin-top:12px;
+}
+
+.dbody summary {
+  cursor:pointer;
+}
+
+.rulegrid {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:6px 12px;
+  align-items:center;
+  margin:8px 0;
+  font-size:12px;
+}
+
+.rulegrid .coin {
+  width:32px;
+  height:32px;
+}
+
+.actions {
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:20px;
+}
+
+.formrow {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:13px;
+  font-size:13px;
+}
+
+.formrow select {
+  background:#fffdf8;
+  border:1px solid #ccc5b7;
+  border-radius:4px;
+  padding:7px 8px;
+  min-width:152px;
+}
+
+.formrow input {
+  accent-color:#34465a;
+}
+
+.note {
+  font-size:12px!important;
+  color:#6d6a61;
+}
+
+.rulebadge {
+  color:#866d47;
+  display:inline-flex;
+  gap:5px;
+  align-items:center;
+  font-size:12px;
+  margin:0 0 8px;
+}
+
+.rulebadge .icon {
+  width:15px;
+  height:15px;
+}
+
+.handchoices {
+  display:flex;
+  gap:12px;
+  margin-top:16px;
+}
+
+.handchoices button {
+  flex:1;
+}
+
+.sr {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+
+@media(min-width:1400px) {
+  .wrap {
+    width:min(1170px,calc(100% - 88px));
+  }
+  .layout {
+    grid-template-columns:minmax(0,1fr) 340px;
+    gap:26px;
+  }
+  .frame {
+    width:min(100%,572px);
+  }
+  .intro {
+    padding:32px 0 26px;
+  }
+}
+
+@media(max-width:900px) {
+  .wrap {
+    width:calc(100% - 36px);
+  }
+  .layout {
+    grid-template-columns:minmax(0,1fr) 267px;
+    gap:14px;
+  }
+  .tabletop {
+    padding:15px 12px 12px;
+  }
+  .player {
+    padding-inline:14px;
+  }
+  .turncard {
+    padding:15px 16px;
+  }
+  .topbar .wrap {
+    gap:32px;
+  }
+  .piecehead,.loghead {
+    padding-inline:14px;
+  }
+  .pieces,.history {
+    padding-inline:14px;
+  }
+}
+
+@media(max-width:700px) {
+  .wrap {
+    width:min(100% - 24px,560px);
+  }
+  .topbar .wrap {
+    height:55px;
+    gap:18px;
+  }
+  .brand {
+    font-size:17px;
+    gap:6px;
+  }
+  .brand .brandmark {
+    width:29px;
+    height:34px;
+  }
+  .topbar nav {
+    gap:13px;
+    margin-left:auto;
+  }
+  .navitem {
+    font-size:11px;
+    gap:5px;
+  }
+  .navitem .icon {
+    width:13px;
+    height:13px;
+  }
+  .audio {
+    width:30px;
+    height:30px;
+    margin-left:0;
+  }
+  .intro {
+    padding:20px 0 15px;
+    gap:8px;
+  }
+  .titles {
+    gap:8px;
+  }
+  .titles h1 {
+    font-size:30px;
+  }
+  .intro p {
+    font-size:11px;
+    letter-spacing:0;
+  }
+  .modepill {
+    font-size:9px;
+    padding:1px 5px;
+  }
+  .intro .outlinebtn {
+    min-height:33px;
+    padding:5px 9px;
+    font-size:11px;
+    gap:4px;
+  }
+  .layout {
+    grid-template-columns:1fr;
+    gap:13px;
+  }
+  .frame {
+    --rail:18px;
+  }
+  .axis {
+    font-size:9px;
+  }
+  .tabletop {
+    padding:13px 13px 10px;
+  }
+  .player {
+    min-height:42px;
+    padding:7px 13px;
+  }
+  .namegroup strong {
+    font-size:14px;
+  }
+  .legend {
+    margin-top:9px;
+  }
+  .boardhint {
+    font-size:11px;
+    padding:8px;
+  }
+  .turncard h2 {
+    margin:4px 0 7px;
+    font-size:23px;
+  }
+  aside {
+    gap:12px;
+  }
+  .turncard {
+    padding:14px 17px;
+  }
+  .gemcount svg {
+    width:12px;
+    height:16px;
+  }
+  .endbtn {
+    margin-top:10px;
+  }
+  .foot {
+    padding:19px 0;
+  }
+  .piecerow {
+    min-height:43px;
+  }
+  .playercount {
+    font-size:11px;
+  }
+}
+
+@media(max-width:400px) {
+  .brand {
+    letter-spacing:.06em;
+  }
+  .topbar .wrap {
+    gap:12px;
+  }
+  .topbar nav {
+    gap:9px;
+  }
+  .navitem .icon {
+    display:none;
+  }
+  .namegroup {
+    gap:7px;
+  }
+  .intro p {
+    font-size:10px;
+  }
+  .titles h1 {
+    font-size:27px;
+  }
+  .tabletop {
+    padding-inline:8px;
+  }
+  .frame {
+    --rail:16px;
+  }
+  .axis {
+    font-size:8px;
+  }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  button {
+    transition:background-color .14s,color .14s;
+  }
+  .coin {
+    transition:transform .12s;
+  }
+  .cell:hover .coin {
+    transform:translateY(-1px);
+  }
+  dialog[open] {
+    animation:appear .15s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity:0;
+      transform:translateY(5px);
+    }
+    to {
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
+}
+.view-switch{display:flex;align-items:center;padding:2px;border:1px solid #c8c4b9;background:#eeece5;border-radius:6px;gap:2px}
+.view-switch button{display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:4px;color:#626a70}
+.view-switch button[aria-pressed=true]{background:#2b3b52;color:#fff8e7;box-shadow:0 1px 3px #19223538}
+.view-switch .icon,.orbit .icon{width:15px;height:15px}
+.tabletop.spatial{padding:0;background:radial-gradient(ellipse at 47% 47%,#344958 0%,#263846 48%,#1b2a39 88%);color:#e6dcc2}
+.tabletop.spatial:before{opacity:.16;background:repeating-linear-gradient(29deg,#8facae3d 0 1px,transparent 1px 29px),repeating-linear-gradient(-28deg,#8facae3d 0 1px,transparent 1px 29px)}
+.tabletop.spatial .frame,.tabletop:not(.spatial) .theater,.tabletop:not(.spatial) .floors,.tabletop.spatial .flat-level{display:none}
+.theater{position:relative}
+#spaceboard{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.orbit{position:absolute;right:12px;top:11px;display:flex;align-items:center;gap:5px;border:1px solid #8d9d9f59;border-radius:5px;padding:5px 8px;color:#e4decc;background:#20313dd9;font-size:11px}
+.orbit:hover:enabled{background:#3b505b}
+.iso-tile{cursor:pointer;outline:none;stroke-width:.85;stroke-linejoin:round}
+.iso-tile:hover,.iso-tile:focus-visible{stroke:#fff0a9;stroke-width:2.7;filter:brightness(1.12)}
+.iso-piece,.move-marker{cursor:pointer}
+@media(max-width:700px){.axis-label{font-size:15px}.deck-label{font-size:15px}}
+.iso-piece:hover .model{filter:brightness(1.12)}
+.deck-label{font:600 13px var(--sans);letter-spacing:.03em;pointer-events:none}
+.axis-label{font:11px Georgia,serif;pointer-events:none}
+.floors{display:flex;gap:5px;align-items:center;justify-content:center;padding:2px 12px 7px}
+.floor{display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 10px;border-radius:4px;border:1px solid #96a5a84d;color:#d3dcdb;font-size:11px;background:#1a2b36b3}
+.floor[aria-pressed=true]{border-color:#c7aa72;background:#38454b;color:#ffebbb}
+.floor small{font-size:9px;color:#b6ccc8;white-space:nowrap}
+.floor.choice small{color:#94e2c8}
+.floor.threat small{color:#ffb29a}
+.spatial .legend{margin:0;padding:2px 0 10px;color:#d4dedc}
+.spatial .legend i{background:#72c7ab}.spatial .legend .target{background:transparent;border-color:#f69d85}
+.flat-level{display:flex;justify-content:center;margin:0 auto 8px}
+.effect-plane{pointer-events:none;overflow:visible;position:absolute;left:var(--rail);top:var(--rail);width:calc(100% - 2 * var(--rail));height:calc(100% - 2 * var(--rail));z-index:5}
+.effect-caption{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);max-width:96%;width:max-content;padding:4px 11px;border-radius:4px;color:#fff4db;background:#1a2838ed;font-size:12px;pointer-events:none}
+.effect-caption:empty{display:none}
+.flat-result{position:relative}
+.flat-result .effect-caption{bottom:calc(100% + 6px)}
+@media(max-width:700px){
+ .view-switch button{padding:4px 7px;font-size:11px}.floor{padding:6px 5px;gap:3px}.floors{gap:4px;padding-inline:5px}.floor small{font-size:8px}
+ .orbit{top:6px;right:6px;padding:3px 6px;font-size:10px}.orbit .icon{width:12px;height:12px}
+ .effect-caption{font-size:10px;bottom:2px;padding:2px 6px}
+}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs id="symbols">
+<symbol id="crest" viewBox="0 0 42 48"><g stroke="currentColor" fill="none" stroke-linejoin="round"><path d="m21 2 16 9v22l-16 12L5 33V11z" stroke-width="1.5"/><path d="m21 6 12.5 7v18L21 40.5 8.5 31V13z" stroke-width=".65"/><path d="M12 19.5 17 23l4-9 4 9 5-3.5-2 10H14z" fill="currentColor" stroke="none"/><path d="M15 32h12M18 35h6"/><path d="m21 8 1.1 2.3-1.1 2.3-1.1-2.3z" fill="currentColor"/></g></symbol>
+<symbol id="corner" viewBox="0 0 20 20"><path d="M2 17V2h15M5 14V5h9M8 8l5 1-4 4z" fill="none" stroke="currentColor" stroke-width="1.1"/></symbol>
+<symbol id="art-sword" viewBox="0 0 42 42"><g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="m14 28 1 2 3-1L32.5 12l1.2-6.8L28 8.5z" fill="currentColor" stroke-width=".65"/><path d="M17 26 31.5 9" stroke="var(--face2)" stroke-width="1"/><path d="m9 23 3-.2 8.6 8.5-.2 3-3-.7 0-2.1-6.2-6.2-2 .2z" fill="currentColor"/><path d="m13 28 3 3-6.4 6.4-3-3z" fill="currentColor"/><path d="m10 31 3.2 3m-5-1.2 3 3" stroke="var(--face2)" stroke-width=".9"/><path d="m5.6 34.2 4.8 4.6-1.8 1.4-4.4-4.5z" fill="currentColor"/><path d="m7 11 .8 2.8 2.5.7-2.5.7L7 18l-.7-2.8-2.5-.7 2.5-.7zM30 28l.6 2 2 .6-2 .6-.6 2-.6-2-2-.6 2-.6z" fill="var(--accent)" stroke="none"/></g></symbol>
+<symbol id="art-lance" viewBox="0 0 42 42"><g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m6.4 36 16.7-21.2 1.9 1.5L8.2 37.5l-2.8 1.4z" fill="currentColor"/><path d="M22.5 16.7 25 8.9 35.5 3.4 32 14.2l-6.4 4.7z" fill="currentColor"/><path d="m24.8 16.4 8.5-10.3" stroke="var(--face2)" stroke-width="1.1"/><path d="m21 17.1 4.6 3.5" stroke-width="2.5"/><path d="M20.6 19c-5-.6-6.2 1.4-8.1 4.8 4-1.2 5.5 1.2 9.1-2.1-1.6 3.8-1.6 5.7-.3 7.6.5-3.4 3.2-4.6 2.6-8.3z" fill="var(--accent)" stroke-width=".75"/><path d="m9.6 31.5 3.3 2.5m-1.6-4.4 3.1 2.4" stroke="var(--face2)" stroke-width="1"/></g></symbol>
+<symbol id="art-bow" viewBox="0 0 42 42"><g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M7.5 8.5c1.8 2 3.6 2.7 7 2.7 8-.7 16.6 7.4 16 15.5-.2 3.8.2 5.7 2.5 7.8" stroke-width="3"/><path d="M7.5 8.5 12.4 29 33 34.5" stroke-width="1.2"/><path d="m7 35 24-24" stroke-width="1.8"/><path d="m27.2 10.9 7.3-4.2-3.1 8.2-1.3-3.2zM7 33l.8-5.5 4.6-3.3-1.1 5.2zM8.6 34.4l5.3-1 3.1-4.6-5.1 1.6z" fill="currentColor" stroke-width=".7"/><path d="M19.7 12.6c2.6 1.2 6 4.5 7.9 7.3" stroke="var(--face2)" stroke-width=".9"/></g></symbol>
+<symbol id="art-treasure" viewBox="0 0 42 42"><g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="m7 16 7-8h14l7 8-14 17z" fill="var(--accent)" stroke-width="1.5"/><path d="m7 16 9.1-.2L21 33l4.9-17.2L35 16M14 8l2.1 7.8L21 8l4.9 7.8L28 8M16.1 15.8h9.8" stroke="var(--face1)" fill="none" stroke-width="1.1"/><path d="M13 35h16M16 37h10" fill="none" stroke-width="1.5"/><path d="M21 2v3M6 8l2 2m28-2-2 2M3 17h2m32 0h2" stroke="var(--accent)" stroke-width="1.2"/></g></symbol>
+<symbol id="art-clerk" viewBox="0 0 42 42"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 12q6-3 13 1 7-4 13-1v20q-6-3-13 0-7-3-13 0zM21 13v19M11 16q4-1 7 1m-7 4q4-1 7 1m6-5 7-1m-7 6 7-1"/></g></symbol>
+<symbol id="art-supply" viewBox="0 0 42 42"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M16 7h10v4H16zM18 12v6c-3 4-8 6-8 12 0 5 4 7 11 7s11-2 11-7c0-6-5-8-8-12v-6zM12 26q4-3 9 0t9 0M17 30h8m-4-4v8"/></g></symbol>
+</defs></svg>
+<header class="topbar"><div class="wrap">
+<div class="brand" aria-label="Gewinnen"><svg class="brandmark" aria-hidden="true"><use href="#crest"/></svg><span>Gewinnen</span></div>
+<nav aria-label="メインメニュー"><button class="navitem active" id="room" aria-current="page"><i data-icon="board"></i>対局室</button><button class="navitem" data-guide><i data-icon="book"></i>遊び方</button></nav>
+<button id="audio" class="audio" aria-label="効果音をオンにする"></button>
+</div></header>
+<main class="wrap">
+<section class="intro"><div><div class="titles"><h1>ゲヴィネン</h1><span class="modepill" id="mode"></span></div><p>魔力を宿す駒を操り、相手の宝を奪いましょう。</p></div><button id="newgame" class="outlinebtn"><i data-icon="plus"></i>新しい対局</button></section>
+<div class="layout">
+<section class="arena card" aria-label="対局盤">
+<div class="player topplayer"><div class="namegroup"><i class="army-dot black"></i><strong>黒陣営</strong><span class="tag" id="blacktag"></span></div><div class="view-switch" role="group" aria-label="盤の表示"><button id="isoBtn" aria-pressed="true"><i data-icon="layers"></i>立体</button><button id="flatBtn" aria-pressed="false"><i data-icon="board"></i>平面</button></div></div>
+<div class="tabletop spatial" id="tabletop">
+  <div class="flat-level"><label class="layerlabel"><i data-icon="layers"></i><select id="layer" aria-label="表示する盤の段"></select><i class="chev" data-icon="chevron"></i></label></div>
+  <div class="frame" id="frame"><div class="grid" id="board" role="group" aria-label="9×9の対局盤"></div><svg id="flatfx" class="effect-plane" viewBox="0 0 540 540" aria-hidden="true"></svg></div>
+  <div class="flat-result"><span id="flatcaption" class="effect-caption"></span></div>
+  <div class="theater">
+    <svg id="spaceboard" viewBox="0 0 760 535" role="group" aria-label="立体対局盤。段を選び、駒と移動先を選択してください。">
+      <defs>
+        <linearGradient id="plinth" x2=".2" y2="1"><stop stop-color="#52616b"/><stop offset=".35" stop-color="#23323e"/><stop offset=".82" stop-color="#132332"/><stop offset="1" stop-color="#6e604d"/></linearGradient>
+        <linearGradient id="bronze"><stop stop-color="#786345"/><stop offset=".26" stop-color="#e3c890"/><stop offset=".6" stop-color="#a68c5c"/><stop offset="1" stop-color="#655843"/></linearGradient>
+        <linearGradient id="metal-white"><stop stop-color="#a89169"/><stop offset=".27" stop-color="#fff6d9"/><stop offset=".61" stop-color="#ebe1bd"/><stop offset="1" stop-color="#927951"/></linearGradient>
+        <linearGradient id="metal-black"><stop stop-color="#162635"/><stop offset=".28" stop-color="#64778a"/><stop offset=".5" stop-color="#3b5064"/><stop offset="1" stop-color="#182737"/></linearGradient>
+        <radialGradient id="stage-shadow"><stop stop-color="#0a1019" stop-opacity=".78"/><stop offset="1" stop-color="#0a1019" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g id="world"></g><g id="isofx" aria-hidden="true" pointer-events="none"></g>
+    </svg>
+    <button id="rotate" class="orbit" aria-label="視点を90度回転"><i data-icon="history"></i>視点を回転</button>
+    <span id="isocaption" class="effect-caption"></span>
+  </div>
+  <div id="floors" class="floors" role="group" aria-label="操作する段"></div>
+  <div class="legend"><span><i></i>移動先</span><span><i class="target"></i>攻撃対象</span></div>
+</div>
+<div class="player bottomplayer"><div class="namegroup"><i class="army-dot"></i><strong>白陣営</strong><span class="tag" id="whitetag"></span></div><div class="playercount" id="count"></div></div>
+<div class="boardhint" role="status"><i data-icon="pointer"></i><span id="hint"></span></div>
+</section>
+<aside aria-label="対局情報">
+<section class="turncard"><div class="turntop"><span><i data-icon="flag"></i>対局状況</span><span class="turnnumber" id="turnnumber"></span></div><h2 id="turntitle"></h2><div class="remaining"><span id="remaininglabel">残り行動数</span><div class="gemcount" id="gems"></div></div><button id="endturn" class="endbtn"></button></section>
+<section class="card panel"><div class="sidehead piecehead"><h2 class="paneltitle"><i data-icon="pieces"></i><span id="pieceheading">駒の手引き</span></h2><button class="guidebtn" data-guide>詳しく見る<i data-icon="right"></i></button></div><div id="info"></div></section>
+<section class="card panel"><div class="loghead"><h2 class="paneltitle"><i data-icon="history"></i>棋譜</h2><small id="logcount"></small></div><div id="history" class="history" aria-label="新しい順の棋譜"></div></section>
+</aside></div>
+<footer class="foot"><span>Gewinnen</span><i data-icon="diamond"></i><span>ゲヴィネン</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dtitle"><header><h2 id="dtitle"></h2><button class="close" id="close" aria-label="閉じる"><i data-icon="x"></i></button></header><div class="dbody" id="dbody"></div></dialog>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const paths = {
+  board: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/>',
+  book: '<path d="M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  layers: '<path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  right: '<path d="m9 5 7 7-7 7"/>',
+  flag: '<path d="M5 21V4m0 1q4-3 8 0t6-1v10q-3 2-7 0t-7 0"/>',
+  pieces: '<path d="m5 12 2 3h10l2-3-2-5-4 3-2-6-3 6-3-2zM7 18h10M6 21h12"/>',
+  history: '<path d="M3 12a9 9 0 1 0 2-6l-2 2M3 3v5h5m4-2v6l4 2"/>',
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  diamond: '<path d="m12 3 7 9-7 9-7-9zM5 12h14"/>',
+  mute: '<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+  sound: '<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',
+  cpu: '<rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9 16h6M2 11v4m20-4v4"/><circle cx="12" cy="3" r="1"/>',
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3q3 1 3 5"/>',
+  pointer: '<path d="m5 3 13 11-7 1-3 6z"/>',
+  spark: '<path d="m12 2 2.3 7.6L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.4z"/>'
+};
+function icon(name, extra = '') {
+  return '<svg class="icon ' + extra + '" viewBox="0 0 24 24" aria-hidden="true">' + paths[name] + '</svg>';
+}
+document.querySelectorAll('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon, el.className));
+const NS = 'http://www.w3.org/2000/svg';
+const TYPES = {
+  treasure: {
+    name: '宝',
+    short: '護衛を伴って移動',
+    range: 0,
+    mult: 0
+  },
+  sword: {
+    name: '剣',
+    short: '射程 1 ・ 威力 ×2',
+    range: 1,
+    mult: 2
+  },
+  lance: {
+    name: '槍',
+    short: '射程 2 ・ 威力 ×1.5',
+    range: 2,
+    mult: 1.5
+  },
+  bow: {
+    name: '弓',
+    short: '射程 3 ・ 威力 ×1',
+    range: 3,
+    mult: 1
+  },
+  clerk: {
+    name: '文官',
+    short: '隣のマスに罠を設置',
+    range: 0,
+    mult: 0
+  },
+  supply: {
+    name: '補給',
+    short: '味方の魔力を回復',
+    range: 0,
+    mult: 0
+  }
+};
+const COLORS = ['white', 'black'],
+  SIDES = ['白', '黒'],
+  LEVELS = ['地上盤', '空中 1 段', '空中 2 段', '空中 3 段'];
+const BUILDS = {
+  balanced: {
+    name: '均衡',
+    atk: 4,
+    def: 2,
+    speed: 1
+  },
+  attack: {
+    name: '攻撃重視',
+    atk: 5,
+    def: 1,
+    speed: 1
+  },
+  guard: {
+    name: '防御重視',
+    atk: 3,
+    def: 3,
+    speed: 1
+  },
+  swift: {
+    name: '速さ重視',
+    atk: 3,
+    def: 2,
+    speed: 2
+  }
+};
+const LETTERS = 'ABCDEFGHI';
+const SAVE = 'gewinnen.board.v1',
+  SOUND = 'gewinnen.audio.v1';
+function coin(type, side = 0, extra = '') {
+  const c = COLORS[side];
+  return '<svg aria-hidden="true" class="coin ' + c + ' ' + extra + '" viewBox="0 0 60 60"><circle cx="30" cy="32" r="26" fill="var(--edge)"/><circle cx="30" cy="29.8" r="26" fill="url(#rim-' + c + ')" stroke="var(--edge)" stroke-width="1.15"/><circle cx="30" cy="29.3" r="23" fill="url(#face-' + c + ')" stroke="var(--edge)" stroke-width=".85"/><circle cx="30" cy="29.3" r="20.7" fill="none" stroke="var(--inner)" stroke-width=".85"/><circle cx="30" cy="29.3" r="24.4" fill="none" stroke="var(--rim2)" stroke-width=".75" stroke-dasharray=".8 3.3"/><use href="#art-' + type + '" x="12" y="10.4" width="36" height="36" style="color:var(--etch)"/></svg>';
+}
+function initDecor() {
+  const palettes = [['#f7ecd4', '#af976b', '#f2e1ba', '#8b7650', '#fffaed', '#e9dcbd', '#cfb98d'], ['#dbc89f', '#85734e', '#c8ac79', '#655638', '#566375', '#334154', '#253145']];
+  COLORS.forEach((c, i) => {
+    const p = palettes[i];
+    for (const [name, stops] of [['rim', [[0, p[0]], [.35, p[1]], [.58, p[2]], [1, p[3]]]], ['face', [[0, p[4]], [.6, p[5]], [1, p[6]]]]]) {
+      const g = document.createElementNS(NS, 'linearGradient');
+      g.id = name + '-' + c;
+      g.setAttribute('x2', '0.65');
+      g.setAttribute('y2', '1');
+      stops.forEach(([off, color]) => {
+        const s = document.createElementNS(NS, 'stop');
+        s.setAttribute('offset', off);
+        s.setAttribute('stop-color', color);
+        g.append(s);
+      });
+      $('symbols').append(g);
+    }
+  });
+  const axis = (cl, labels) => '<div aria-hidden="true" class="axis ' + cl + '">' + Array.from(labels, s => '<span>' + s + '</span>').join('') + '</div>';
+  $('frame').insertAdjacentHTML('beforeend', axis('cols', LETTERS) + axis('cols bottom', LETTERS) + axis('rows', '123456789') + axis('rows right', '123456789') + ['', 'tr', 'br', 'bl'].map(c => '<svg aria-hidden="true" class="corner ' + c + '"><use href="#corner"/></svg>').join(''));
+}
+const initial = [[['sword', 1, 6], ['lance', 3, 6], ['lance', 5, 6], ['sword', 7, 6], ['bow', 0, 7], ['sword', 4, 7], ['lance', 8, 7], ['bow', 2, 8], ['treasure', 4, 8], ['bow', 6, 8]], [['lance', 1, 0], ['bow', 3, 0], ['treasure', 4, 0], ['bow', 5, 0], ['lance', 7, 0], ['bow', 2, 1], ['bow', 6, 1], ['sword', 1, 2], ['lance', 4, 2], ['sword', 7, 2]]];
+const defaults = {
+  mode: 'cpu',
+  stones: 1,
+  first: 'white',
+  builds: ['balanced', 'balanced'],
+  arrange: false
+};
+function makeGame(cfg, first = 0) {
+  const pieces = [];
+  for (const side of [0, 1]) {
+    const add = (t, x, y) => {
+      const hp = t === 'treasure' ? 1 : 6;
+      pieces.push({
+        id: side + '-' + pieces.length,
+        t,
+        side,
+        x,
+        y,
+        z: 0,
+        hp,
+        max: hp
+      });
+    };
+    initial[side].forEach(args => add(...args));
+    const extra = side === 0 ? [['clerk', 2, 7], ['supply', 6, 7], ['bow', 4, 6], ['lance', 1, 8]] : [['clerk', 3, 1], ['supply', 5, 1], ['bow', 3, 2], ['lance', 0, 0]];
+    extra.slice(0, cfg.stones - 1).forEach(args => add(...args));
+  }
+  const g = {
+    version: 1,
+    cfg,
+    pieces,
+    traps: [],
+    turn: first,
+    turnNo: 1,
+    left: cfg.stones + 2,
+    winner: null,
+    phase: cfg.arrange ? 'setup' : 'play',
+    setupSide: 0,
+    events: [],
+    serial: 0,
+    last: null
+  };
+  record(g, '対局開始。' + SIDES[first] + '陣営が先手です。');
+  return g;
+}
+function record(g, message) {
+  g.events.unshift({
+    n: ++g.serial,
+    turn: g.turnNo,
+    message
+  });
+  if (g.events.length > 160) g.events.pop();
+}
+function readSaved() {
+  try {
+    const g = JSON.parse(localStorage.getItem(SAVE));
+    if (g?.version !== 1 || !g.cfg || !['cpu', 'local'].includes(g.cfg.mode)) return null;
+    const inRange = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+    const validPosition = p => p && inRange(p.x, 0, 8) && inRange(p.y, 0, 8) && inRange(p.z, 0, 3);
+    if (!inRange(g.cfg.stones, 1, 5) || !Array.isArray(g.cfg.builds) || g.cfg.builds.length !== 2 || !g.cfg.builds.every(k => Object.hasOwn(BUILDS, k))) return null;
+    if (!['play', 'setup'].includes(g.phase) || !inRange(g.turn, 0, 1) || !inRange(g.setupSide, 0, 1) || ![null, 0, 1].includes(g.winner) || !inRange(g.left, 0, g.cfg.stones + 2) || !Number.isInteger(g.turnNo)) return null;
+    if (!Array.isArray(g.pieces) || !g.pieces.every(p => validPosition(p) && inRange(p.side, 0, 1) && /^([01])-([0-9]+)$/.test(p.id) && Object.hasOwn(TYPES, p.t) && Number.isFinite(p.hp) && p.hp > 0 && p.hp <= p.max && [1, 6].includes(p.max))) return null;
+    if (![0, 1].every(side => side === 1 - g.winner && g.winner !== null || g.pieces.some(p => p.t === 'treasure' && p.side === side))) return null;
+    if (!Array.isArray(g.traps) || !g.traps.every(t => validPosition(t) && inRange(t.side, 0, 1)) || !Array.isArray(g.events) || !g.events.every(e => e && typeof e.message === 'string') || !Number.isInteger(g.serial)) return null;
+    if (g.last && (!validPosition(g.last.from) || !validPosition(g.last.to))) return null;
+    return g;
+  } catch {
+    return null;
+  }
+}
+let game = readSaved() || makeGame({
+    ...defaults
+  }),
+  selected = null,
+  view = game.last?.to.z ?? 0,
+  trapMode = false,
+  notice = '',
+  cursor = 76,
+  aiTimer = null,
+  dialogClose = null;
+let soundOn = false,
+  context = null;
+try {
+  soundOn = localStorage.getItem(SOUND) === 'on';
+} catch {}
+function save() {
+  try {
+    localStorage.setItem(SAVE, JSON.stringify(game));
+  } catch {}
+}
+function chime(kind) {
+  if (!soundOn || !context) return;
+  try {
+    const now = context.currentTime;
+    const notes = kind === 'win' ? [392, 494, 587] : kind === 'turn' ? [330, 440] : [490];
+    notes.forEach((f, i) => {
+      const osc = context.createOscillator(),
+        gain = context.createGain(),
+        t = now + i * .1;
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(.0001, t);
+      gain.gain.exponentialRampToValueAtTime(.06, t + .012);
+      gain.gain.exponentialRampToValueAtTime(.0001, t + .19);
+      osc.connect(gain).connect(context.destination);
+      osc.start(t);
+      osc.stop(t + .21);
+    });
+  } catch {}
+}
+function enableSound() {
+  try {
+    context ??= new (window.AudioContext || window.webkitAudioContext)();
+    context.resume().catch(() => {});
+  } catch {}
+}
+function audioUI() {
+  $('audio').innerHTML = icon(soundOn ? 'sound' : 'mute');
+  $('audio').setAttribute('aria-pressed', String(soundOn));
+  $('audio').title = $('audio').ariaLabel = '効果音を' + (soundOn ? 'オフ' : 'オン') + 'にする';
+}
+const at = (g, x, y, z) => g.pieces.find(p => p.x === x && p.y === y && p.z === z);
+const pieceBy = id => game.pieces.find(p => p.id === id);
+const square = p => LETTERS[p.x] + (p.y + 1) + (p.z ? '（空中' + p.z + '段）' : '');
+const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.z - b.z));
+const inCamp = (side, y) => side === 0 ? y >= 6 : y <= 2;
+const posKey = (x, y, z) => (z * 9 + y) * 9 + x;
+const isCpu = () => game.cfg.mode === 'cpu' && game.turn === 1 && game.phase === 'play' && game.winner === null;
+const actingSide = () => game.phase === 'setup' ? game.setupSide : game.turn;
+const stats = (g, p) => BUILDS[g.cfg.builds[p.side]];
+function escorts(g, p) {
+  return g.pieces.filter(q => q.side === p.side && q.id !== p.id && distance(p, q) === 1);
+}
+function power(g, p, target) {
+  return Math.max(0, stats(g, p).atk * TYPES[p.t].mult - (target.t === 'treasure' ? 0 : stats(g, target).def));
+}
+function neighbors(p, visit) {
+  for (let z = Math.max(0, p.z - 1); z <= Math.min(3, p.z + 1); z++) for (let y = Math.max(0, p.y - 1); y <= Math.min(8, p.y + 1); y++) for (let x = Math.max(0, p.x - 1); x <= Math.min(8, p.x + 1); x++) if (x !== p.x || y !== p.y || z !== p.z) visit(x, y, z);
+}
+function legal(g, p, placeTrap = false) {
+  const actions = [],
+    occupied = new Map(g.pieces.map(q => [posKey(q.x, q.y, q.z), q]));
+  if (placeTrap) {
+    if (p.t === 'clerk') neighbors(p, (x, y, z) => {
+      if (z === p.z && !occupied.has(posKey(x, y, z)) && !g.traps.some(t => t.x === x && t.y === y && t.z === z)) actions.push({
+        kind: 'trap',
+        id: p.id,
+        x,
+        y,
+        z
+      });
+    });
+    return actions;
+  }
+  const guard = p.t === 'treasure',
+    guards = guard ? escorts(g, p) : [];
+  if (!guard || guards.length) {
+    const seen = new Set([posKey(p.x, p.y, p.z)]);
+    let front = [p];
+    for (let step = 0; step < (guard ? 1 : stats(g, p).speed); step++) {
+      const next = [];
+      for (const point of front) neighbors(point, (x, y, z) => {
+        const k = posKey(x, y, z);
+        if (seen.has(k) || occupied.has(k) || guard && !inCamp(p.side, y)) return;
+        seen.add(k);
+        next.push({
+          x,
+          y,
+          z
+        });
+        actions.push({
+          kind: 'move',
+          id: p.id,
+          x,
+          y,
+          z
+        });
+      });
+      front = next;
+    }
+  }
+  for (const q of g.pieces) {
+    const d = distance(p, q);
+    if (q.side !== p.side && d <= TYPES[p.t].range && power(g, p, q) > 0) actions.push({
+      kind: 'attack',
+      id: p.id,
+      x: q.x,
+      y: q.y,
+      z: q.z,
+      target: q.id
+    });
+    if (p.t === 'supply' && q.side === p.side && d === 1 && q.hp < q.max) actions.push({
+      kind: 'heal',
+      id: p.id,
+      x: q.x,
+      y: q.y,
+      z: q.z,
+      target: q.id
+    });
+  }
+  return actions;
+}
+function damage(g, q, amount) {
+  q.hp = Math.max(0, q.hp - amount);
+  if (q.hp === 0) {
+    g.pieces = g.pieces.filter(p => p.id !== q.id);
+    if (q.t === 'treasure') g.winner = 1 - q.side;
+  }
+}
+function triggerTrap(g, p) {
+  const i = g.traps.findIndex(t => t.side !== p.side && t.x === p.x && t.y === p.y && t.z === p.z);
+  if (i < 0) return '';
+  g.traps.splice(i, 1);
+  damage(g, p, 2);
+  return ' 罠で魔力−2。' + (p.hp === 0 ? '駒を失いました。' : '');
+}
+function advance(g) {
+  g.turn = 1 - g.turn;
+  g.turnNo++;
+  g.left = g.cfg.stones + 2;
+}
+function apply(g, a, escortId) {
+  const p = g.pieces.find(v => v.id === a.id),
+    q = g.pieces.find(v => v.id === a.target);
+  const old = {
+      x: p.x,
+      y: p.y,
+      z: p.z
+    },
+    moved = {
+      x: a.x,
+      y: a.y,
+      z: a.z
+    };
+  let msg = SIDES[p.side] + '・' + TYPES[p.t].name + ' ';
+  if (a.kind === 'move') {
+    const escort = p.t === 'treasure' ? escorts(g, p).find(v => v.id === escortId) || escorts(g, p)[0] : null;
+    if (escort) Object.assign(escort, old);
+    Object.assign(p, moved);
+    msg += square(old) + ' → ' + square(p) + (escort ? '（' + TYPES[escort.t].name + 'が護衛）' : '') + triggerTrap(g, p);
+    if (escort) msg += triggerTrap(g, escort);
+  } else if (a.kind === 'attack') {
+    const amount = power(g, p, q);
+    damage(g, q, amount);
+    msg += square(p) + ' から ' + square(q) + ' の' + TYPES[q.t].name + 'を攻撃。' + (q.hp === 0 ? '撃破。' : '魔力−' + amount + '。');
+  } else if (a.kind === 'heal') {
+    q.hp = Math.min(q.max, q.hp + 3);
+    msg += square(q) + ' の' + TYPES[q.t].name + 'を回復。';
+  } else {
+    g.traps.push({
+      ...moved,
+      side: p.side
+    });
+    msg += square(moved) + ' に罠を設置。';
+  }
+  g.last = {
+    from: old,
+    to: moved
+  };
+  g.left--;
+  record(g, msg);
+  if (g.winner !== null) {
+    record(g, SIDES[g.winner] + '陣営が宝を奪い、勝利しました。');
+    return;
+  }
+  if (!g.left) advance(g);
+}
+function clearPick() {
+  selected = null;
+  trapMode = false;
+  notice = '';
+}
+// Orthographic projection. All floors and figures share the same three world axes.
+let spatial = true;
+let bearing = 0;
+const smallScreen = matchMedia('(max-width: 700px)');
+let narrowBoard = smallScreen.matches;
+let effect = null;
+try {
+  spatial = localStorage.getItem('gewinnen.view') !== 'flat';
+} catch {}
+function rotatePoint(x, y, turns) {
+  for (let i = 0; i < turns; i++) [x, y] = [9 - y, x];
+  return {
+    x,
+    y
+  };
+}
+function project(x, y, z) {
+  const p = rotatePoint(x, y, bearing);
+  return {
+    x: 214 + 52 * p.x - 16.5 * p.y,
+    y: 258 + (narrowBoard ? 12 : 8.4) * p.x + (narrowBoard ? 36 : 18.7) * p.y - 65 * z
+  };
+}
+function corners(x, y, width, z) {
+  return [[x, y], [x + width, y], [x + width, y + width], [x, y + width]].map(([u, v]) => project(u, v, z));
+}
+function pair(p) {
+  return p.x.toFixed(2) + ',' + p.y.toFixed(2);
+}
+function polygon(points, attrs) {
+  return '<polygon points="' + points.map(pair).join(' ') + '" ' + attrs + '/>';
+}
+function segment(a, b, attrs) {
+  return '<path d="M' + pair(a) + ' L' + pair(b) + '" ' + attrs + '/>';
+}
+function center(p) {
+  return project(p.x + .5, p.y + .5, p.z);
+}
+function footing(z) {
+  return corners(0, 0, 9, z);
+}
+function screenCorners(z, margin = 0) {
+  const points = corners(-margin, -margin, 9 + margin * 2, z);
+  const far = points.reduce((a, p, i) => p.y < points[a].y ? i : a, 0);
+  return [0, 1, 2, 3].map(i => points[(far + i) % 4]);
+}
+function plinth() {
+  const quad = screenCorners(0, .24),
+    low = quad.map(p => ({
+      x: p.x,
+      y: p.y + 12
+    }));
+  let out = polygon(quad, 'fill="#5e5749" stroke="#bfa577" stroke-width="1.5"');
+  for (const [i, j] of [[1, 2], [2, 3]]) {
+    out += polygon([quad[i], quad[j], low[j], low[i]], 'fill="url(#plinth)" stroke="#1d2732"');
+    for (const dy of [2, 9]) out += segment({
+      x: quad[i].x,
+      y: quad[i].y + dy
+    }, {
+      x: quad[j].x,
+      y: quad[j].y + dy
+    }, 'stroke="#c6a571" stroke-width=".85"');
+  }
+  return out;
+}
+
+// Each silhouette is a standing miniature, with a faceted weapon and a turned base.
+const weapons = {
+  sword: '<path d="M-2-16 -1-27h3l1 11z" fill="var(--brass)"/><path d="m-8-26 6 .6 3-2 3 2 5-.7-2 3-5 1-8-1z" fill="var(--trim)"/><path d="M-2-27-3-39l4-8 4 8-2 12z" fill="var(--steel)"/><path d="m1-45 2 6-1 11-2 .5z" fill="var(--shine)" stroke="none"/>',
+  lance: '<path d="m-3-15 6-30 2 .5-6 30z" fill="var(--brass)"/><path d="m2-38 1-6 6-7 .6 9-4 6z" fill="var(--steel)"/><path d="m4-38 4-10-1 7z" fill="var(--shine)" stroke="none"/><path d="M3-37c-6 3-8-4-16-1l2 4-4 4c9-4 10 3 17-1z" fill="var(--banner)"/><path d="M0-35q-4 1-8-1" fill="none" stroke="var(--trim)" stroke-width="1.1"/>',
+  bow: '<path d="M-7-43q3 3 8 4c12 4 15 14 10 25-2 3-1 5-1 5-4-1-4-5-2-9 2-9-1-15-8-18-6-1-9-4-7-7z" fill="var(--brass)"/><path d="M-6-41-9-18 9-12" fill="none" stroke="var(--trim)" stroke-width="1.3"/><path d="m-11-15 23-23" fill="none" stroke="var(--steel)" stroke-width="2.8"/><path d="m7-37 8-5-3 9-1-4z" fill="var(--steel)"/><path d="m-10-17 1-5 4-2-1 5z" fill="var(--banner)"/>',
+  treasure: '<path d="M-9-15-12-26l6 4 6-7 5 7 7-5-4 12z" fill="var(--brass)"/><path d="m0-49 10 11-1 8L0-20l-10-11-1-7z" fill="var(--crystal)"/><path d="m0-47-3 11 3 14 4-15z" fill="var(--shine)" stroke="none"/><path d="m-10-37 7 1 7-1 5-.5M0-47l-3 11" fill="none" stroke="var(--trim)" stroke-width=".8"/>',
+  clerk: '<path d="m-4-15 0-12h6l2 12z" fill="var(--brass)"/><path d="M-14-37q6-2 14 2 7-4 14-2l-2 17q-6-2-12 1-6-3-13-2z" fill="var(--steel)"/><path d="M0-35v15m-10-12 7 2m-7 2 7 2m6-4 7-2m-7 6 7-2" stroke="var(--trim)" fill="none"/>',
+  supply: '<path d="M-4-39h8v7c1 5 8 7 8 14 0 5-6 7-12 7s-12-3-12-7c0-7 7-9 8-14z" fill="var(--steel)"/><path d="M-5-40h10v5H-5z" fill="var(--brass)"/><path d="M-10-22q5-2 10 0t10 0v5q-9 8-20 0z" fill="var(--crystal)"/><path d="M-5-18h10m-5-5v10" stroke="var(--shine)" stroke-width="2"/>'
+};
+function model(p) {
+  const side = COLORS[p.side],
+    surface = 'url(#metal-' + side + ')';
+  const paint = p.side ? '--steel:#546b80;--shine:#afc5d1;--trim:#e9cf94;--brass:#a9915e;--banner:#44657b;--crystal:#65a7b4' : '--steel:#eee6ce;--shine:#fff9df;--trim:#f4d596;--brass:#b39053;--banner:#b27049;--crystal:#e7ae52';
+  const rim = p.side ? '#182a39' : '#776448';
+  return '<g class="model" transform="scale(' + (narrowBoard ? 1.12 : 1) + ')" style="' + paint + '" stroke="' + rim + '" stroke-width="1.1" stroke-linejoin="round">' + '<ellipse cx="4" cy="1.8" rx="20" ry="5.7" fill="#111e27" stroke="none" opacity=".36"/>' + '<path d="M-17-4q1-7 17-7T17-4v3q-1 6-17 6T-17-1z" fill="' + surface + '"/>' + '<ellipse cy="-4" rx="17" ry="5.2" fill="url(#bronze)"/><ellipse cy="-5.4" rx="14.5" ry="4.7" fill="' + surface + '"/>' + '<path d="M-10-7q1-2 5-4l1-6h8l1 6q4 2 5 4-8 5-20 0z" fill="' + surface + '"/>' + '<ellipse cy="-15.7" rx="6" ry="2.2" fill="url(#bronze)"/>' + weapons[p.t] + '<path d="M-12-.4q11 4 22 .4" fill="none" stroke="var(--trim)" stroke-width=".8"/></g>';
+}
+function figure(p, active = true) {
+  const c = center(p),
+    health = p.hp < p.max ? '<path d="M-11 4h22" stroke="#4c4741" stroke-width="3"/><path d="M-11 4h' + 22 * p.hp / p.max + '" stroke="#e89973" stroke-width="3"/>' : '';
+  return '<g transform="translate(' + pair(c) + ')" ' + (active ? 'class="iso-piece" data-i="' + (p.y * 9 + p.x) + '"' : 'pointer-events="none" opacity=".66"') + '><title>' + LEVELS[p.z] + ' ' + square(p) + ' ' + SIDES[p.side] + 'の' + TYPES[p.t].name + '</title>' + (active ? '<rect x="-16" y="-44" width="33" height="49" fill="transparent"/>' : '') + model(p) + health + '</g>';
+}
+function inactiveDeck(z) {
+  let out = polygon(footing(z), 'fill="#95d9df" fill-opacity=".024" stroke="#a1c4c9" stroke-opacity=".53" stroke-width="1.25"');
+  for (let n = 1; n < 9; n++) {
+    const style = 'stroke="#b6d3d3" stroke-opacity="' + (n % 3 === 0 ? '.18' : '.072') + '" stroke-width=".85"';
+    out += segment(project(n, 0, z), project(n, 9, z), style) + segment(project(0, n, z), project(9, n, z), style);
+  }
+  for (const c of footing(z)) out += '<circle cx="' + c.x + '" cy="' + c.y + '" r="2.2" fill="#abc4be"/>';
+  return '<g pointer-events="none">' + out + '</g>';
+}
+function isoTiles(z, choices, active) {
+  const marks = new Map(choices.filter(a => a.z === z).map(a => [a.y * 9 + a.x, a]));
+  let out = '';
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+    const i = y * 9 + x,
+      even = (x + y) % 2 === 0,
+      mid = y >= 3 && y < 6;
+    const color = z ? even ? '#b7d3d1' : '#a0bfbe' : mid ? even ? '#e2d5b5' : '#ebdfc4' : even ? '#66798b' : '#e8dbbb';
+    const p = at(game, x, y, z),
+      a = marks.get(i),
+      chosen = p && p.id === selected;
+    const last = game.last && [game.last.from, game.last.to].some(q => q.x === x && q.y === y && q.z === z);
+    const label = LEVELS[z] + ' ' + LETTERS[x] + (y + 1) + ' ' + (p ? SIDES[p.side] + 'の' + TYPES[p.t].name : '空きマス') + (a ? ' ' + {
+      attack: '攻撃対象',
+      move: '移動先',
+      heal: '回復対象',
+      trap: '罠の設置先',
+      arrange: '配置先'
+    }[a.kind] : '');
+    const attrs = active ? 'class="iso-tile" data-i="' + i + '" role="button" tabindex="' + (i === cursor ? 0 : -1) + '" aria-label="' + label + '"' : 'pointer-events="none"';
+    out += polygon(corners(x, y, 1, z), attrs + ' fill-opacity="' + (z ? .84 : 1) + '" fill="' + (chosen ? '#dbbc75' : color) + '" stroke="' + (z ? '#697f81' : '#827c6d') + '"');
+    if (!active) continue;
+    if (chosen || last || a?.kind === 'attack' || a?.kind === 'heal') {
+      const ink = chosen ? '#fff1a4' : a?.kind === 'attack' ? '#a72f24' : a?.kind === 'heal' ? '#206b56' : '#9d7b46';
+      out += polygon(corners(x + .07, y + .07, .86, z), 'fill="none" stroke="' + ink + '" stroke-width="' + (a || chosen ? 2.8 : 1.3) + '" pointer-events="none"');
+    }
+    const c = center({
+      x,
+      y,
+      z
+    });
+    if (game.traps.some(t => t.x === x && t.y === y && t.z === z)) out += '<path d="m' + (c.x - 8) + ' ' + c.y + ' 8 -4 8 4 -8 4z" fill="#a65444" stroke="#f4d394" pointer-events="none"/>';
+  }
+  return out;
+}
+function axes(z) {
+  let out = '';
+  for (let i = 0; i < 9; i++) for (const [u, v, front] of [[i + .5, 9, true], [0, i + .5, false]]) {
+    const p = rotatePoint(u, v, (4 - bearing) % 4),
+      c = project(p.x, p.y, z);
+    const xAxis = front === !(bearing % 2);
+    const label = xAxis ? LETTERS[Math.floor(p.x)] : Math.floor(p.y) + 1;
+    out += '<text x="' + (c.x + (front ? 0 : -10)) + '" y="' + (c.y + (front ? 11 : 3)) + '" class="axis-label" fill="' + (front ? '#fbe4ad' : '#fff1cc') + '" stroke="#303941" stroke-width="2.2" paint-order="stroke" text-anchor="middle">' + label + '</text>';
+  }
+  return out;
+}
+function floorLabels() {
+  return [0, 1, 2, 3].map(z => {
+    const c = screenCorners(z)[3],
+      active = z === view,
+      color = active ? '#f1d09a' : '#b3cdcb';
+    return '<g aria-hidden="true" pointer-events="none">' + segment({
+      x: 48,
+      y: c.y - 7
+    }, c, 'stroke="' + color + '" stroke-width="1"') + '<rect x="4" y="' + (c.y - 19) + '" width="48" height="23" rx="4" fill="' + (active ? '#465157' : '#20313e') + '" stroke="' + color + '" stroke-opacity=".75"/><text x="28" y="' + (c.y - 3) + '" class="deck-label" text-anchor="middle" fill="' + color + '">' + (z ? '空中' + z : '地上') + '</text></g>';
+  }).join('');
+}
+function renderSpace(choices) {
+  const root = $('world'),
+    focused = root.contains(document.activeElement);
+  if (!effect) narrowBoard = smallScreen.matches;
+  $('spaceboard').setAttribute('viewBox', narrowBoard ? '0 0 730 725' : '0 0 760 535');
+  const shadowY = narrowBoard ? 501 : 409;
+  let out = '<ellipse cx="385" cy="' + shadowY + '" rx="342" ry="' + (narrowBoard ? 165 : 107) + '" fill="url(#stage-shadow)" transform="rotate(9 385 ' + shadowY + ')"/>' + plinth();
+  for (const [i, c] of footing(0).entries()) out += segment(c, footing(3)[i], 'stroke="#a5c1be" stroke-opacity=".31" stroke-width="1" stroke-dasharray="3 5" pointer-events="none"');
+  const pieces = game.pieces.filter(p => !effect?.hidden.has(p.id)).sort((a, b) => center(a).y - center(b).y);
+  for (let z = 0; z < 4; z++) {
+    if (!z || z === view) {
+      const active = z === view;
+      if (z) out += polygon(screenCorners(z, .09), 'fill="#647f83" fill-opacity=".15" stroke="#e5cc94" stroke-width="1.8"');
+      out += '<g opacity="' + (active ? 1 : .55) + '">' + isoTiles(z, choices, active) + '</g>';
+      if (active) out += axes(z);
+    } else out += inactiveDeck(z);
+    if (z !== view) out += pieces.filter(p => p.z === z).map(p => figure(p, false)).join('');
+  }
+  out += pieces.filter(p => p.z === view).map(p => figure(p)).join('');
+  const picked = pieceBy(selected);
+  if (picked && picked.z !== view) {
+    const base = center(picked),
+      top = center({
+        ...picked,
+        z: view
+      });
+    out += '<g pointer-events="none">' + segment(base, top, 'stroke="#c8f6db" stroke-width="2" stroke-dasharray="3 4"') + '<ellipse cx="' + top.x + '" cy="' + top.y + '" rx="10" ry="5" fill="none" stroke="#2f876f" stroke-width="2"/>' + '<circle cx="' + base.x + '" cy="' + base.y + '" r="4" fill="#acedd1" stroke="#284a46"/>' + '<text x="' + (base.x + 9) + '" y="' + (base.y - 5) + '" fill="#e2fff0" paint-order="stroke" stroke="#213b43" stroke-width="3.5" font-size="13">' + LETTERS[picked.x] + (picked.y + 1) + '・' + (picked.z ? '空中' + picked.z : '地上') + '</text></g>';
+  }
+  // Keep destination markers above the miniatures so a tall piece cannot hide a legal move.
+  for (const a of choices.filter(a => a.z === view && ['move', 'trap', 'arrange'].includes(a.kind))) {
+    const c = center(a);
+    out += '<g data-i="' + (a.y * 9 + a.x) + '" class="move-marker" aria-hidden="true"><ellipse cx="' + c.x + '" cy="' + c.y + '" rx="13" ry="8" fill="transparent"/><ellipse cx="' + c.x + '" cy="' + c.y + '" rx="6.3" ry="3.7" fill="#277d69" stroke="#eeffe4" stroke-width="1.5"/></g>';
+  }
+  for (const a of choices.filter(a => a.z === view && ['attack', 'heal'].includes(a.kind))) {
+    const c = center(a),
+      ink = a.kind === 'attack' ? '#ff997b' : '#8af4c3';
+    out += '<g pointer-events="none" transform="translate(' + pair(c) + ')"><path d="M-21-18v-6h6m30 0h6v6m0 16v6h-6m-30 0h-6v-6" fill="none" stroke="#3f3530" stroke-width="3.5"/><path d="M-21-18v-6h6m30 0h6v6m0 16v6h-6m-30 0h-6v-6" fill="none" stroke="' + ink + '" stroke-width="2"/></g>';
+  }
+  out += floorLabels();
+  root.innerHTML = out;
+  if (focused) root.querySelector('.iso-tile[data-i="' + cursor + '"]')?.focus({
+    preventScroll: true
+  });
+}
+function syncView(choices) {
+  $('tabletop').classList.toggle('spatial', spatial);
+  $('isoBtn').setAttribute('aria-pressed', String(spatial));
+  $('flatBtn').setAttribute('aria-pressed', String(!spatial));
+  $('isoBtn').disabled = $('flatBtn').disabled = $('rotate').disabled = !!effect;
+  $('layer').disabled = !!effect || game.phase === 'setup';
+  const buttons = $('floors');
+  if (!buttons.children.length) {
+    buttons.innerHTML = LEVELS.map((l, z) => '<button class="floor" data-z="' + z + '"><span>' + (z ? '空中' + z + '段' : '地上') + '</span><small></small></button>').join('');
+  }
+  for (const b of buttons.children) {
+    const z = Number(b.dataset.z),
+      moves = choices.filter(a => a.z === z).length,
+      count = game.pieces.filter(p => p.z === z).length;
+    b.setAttribute('aria-pressed', String(view === z));
+    b.disabled = !!effect || game.phase === 'setup' && z !== 0;
+    const attacks = choices.filter(a => a.z === z && a.kind === 'attack').length;
+    b.classList.toggle('choice', !!moves);
+    b.classList.toggle('threat', !!attacks);
+    b.querySelector('small').textContent = attacks ? '攻撃' + attacks : moves ? '候補' + moves : count + '駒';
+  }
+  if (spatial) renderSpace(choices);
+}
+function changeView(useSpace) {
+  if (effect) return;
+  spatial = useSpace;
+  try {
+    localStorage.setItem('gewinnen.view', spatial ? '3d' : 'flat');
+  } catch {}
+  render();
+}
+function showLevel(z) {
+  if (effect || game.phase === 'setup' && z !== 0) return;
+  view = z;
+  notice = '';
+  render();
+}
+smallScreen.addEventListener('change', () => {
+  if (!effect) render();
+});
+$('isoBtn').onclick = () => changeView(true);
+$('flatBtn').onclick = () => changeView(false);
+$('rotate').onclick = () => {
+  if (!effect) {
+    bearing = (bearing + 1) % 4;
+    render();
+  }
+};
+$('floors').onclick = e => {
+  const b = e.target.closest('[data-z]');
+  if (b) showLevel(Number(b.dataset.z));
+};
+$('spaceboard').onclick = e => {
+  const b = e.target.closest('[data-i]');
+  if (b) pickCell(Number(b.dataset.i));
+};
+$('spaceboard').onkeydown = e => {
+  const tile = e.target.closest('.iso-tile');
+  if (!tile || effect) return;
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    pickCell(Number(tile.dataset.i));
+    return;
+  }
+  const step = {
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0]
+  }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  let [dx, dy] = step;
+  for (let n = 0; n < bearing; n++) [dx, dy] = [dy, -dx];
+  cursor = 9 * Math.max(0, Math.min(8, Math.floor(cursor / 9) + dy)) + Math.max(0, Math.min(8, cursor % 9 + dx));
+  tile.setAttribute('tabindex', '-1');
+  const next = $('world').querySelector('.iso-tile[data-i="' + cursor + '"]');
+  next.setAttribute('tabindex', '0');
+  next.focus({
+    preventScroll: true
+  });
+};
+
+// Use pre-action figures for the animation. The game state is saved exactly once at commitment.
+function captureAction(a, guard) {
+  const actor = {
+      ...pieceBy(a.id)
+    },
+    victim = a.target ? {
+      ...pieceBy(a.target)
+    } : null;
+  const escort = a.kind === 'move' && actor.t === 'treasure' ? escorts(game, actor).find(p => p.id === guard) || escorts(game, actor)[0] : null;
+  const movers = a.kind === 'move' ? [{
+    before: actor,
+    to: a
+  }] : [];
+  if (escort) movers.push({
+    before: {
+      ...escort
+    },
+    to: actor
+  });
+  return {
+    action: a,
+    actor,
+    victim,
+    movers,
+    hidden: new Set([actor.id, ...(victim ? [victim.id] : []), ...(escort ? [escort.id] : [])]),
+    frame: 0,
+    timer: 0
+  };
+}
+function effectPoint(p) {
+  return spatial ? center(p) : {
+    x: (p.x + .5) * 60,
+    y: (p.y + .5) * 60
+  };
+}
+function effectFigure(p) {
+  return spatial ? model(p) : '<g transform="translate(-26 -26)"><svg width="52" height="52" viewBox="0 0 60 60">' + coin(p.t, p.side).replace('<svg ', '<svg width="60" height="60" ') + '</svg></g>';
+}
+function fxPart(parent, id, content) {
+  const el = document.createElementNS(NS, 'g');
+  el.id = id;
+  el.innerHTML = content;
+  parent.append(el);
+  return el;
+}
+function position(el, p, opacity = 1) {
+  el.setAttribute('transform', 'translate(' + pair(p) + ')');
+  el.setAttribute('opacity', opacity);
+}
+function mixPoint(a, b, t) {
+  return {
+    x: a.x + (b.x - a.x) * t,
+    y: a.y + (b.y - a.y) * t
+  };
+}
+function limit(n) {
+  return Math.max(0, Math.min(1, n));
+}
+function combatTone(weapon, hit) {
+  if (!soundOn || !context) return;
+  try {
+    const tone = context.createOscillator(),
+      gain = context.createGain(),
+      filter = context.createBiquadFilter();
+    const now = context.currentTime,
+      duration = hit ? .2 : weapon === 'bow' ? .17 : .12;
+    const frequencies = hit ? [180, 63] : weapon === 'bow' ? [680, 265] : weapon === 'lance' ? [310, 690] : [760, 290];
+    tone.type = hit ? 'sine' : weapon === 'bow' ? 'triangle' : 'sawtooth';
+    tone.frequency.setValueAtTime(frequencies[0], now);
+    tone.frequency.exponentialRampToValueAtTime(frequencies[1], now + duration);
+    filter.type = 'lowpass';
+    filter.frequency.value = hit ? 550 : 1250;
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(hit ? .09 : .04, now + .012);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    tone.connect(filter).connect(gain).connect(context.destination);
+    tone.start(now);
+    tone.stop(now + duration + .01);
+  } catch {}
+}
+function paintAction(e) {
+  const a = e.action,
+    v = e.victim,
+    actor = e.actor,
+    root = spatial ? $('isofx') : $('flatfx');
+  const before = effectPoint(actor),
+    dest = effectPoint(a),
+    lift = spatial ? 18 : 0;
+  const start = {
+      x: before.x,
+      y: before.y - lift
+    },
+    end = {
+      x: dest.x,
+      y: dest.y - lift
+    };
+  const dx = end.x - start.x,
+    dy = end.y - start.y;
+  const after = v ? pieceBy(v.id) : null;
+  const diff = v ? Math.abs(v.hp - (after?.hp ?? 0)) : 0;
+  const moving = a.kind === 'move',
+    striking = a.kind === 'attack',
+    healing = a.kind === 'heal';
+  const color = healing ? '#8affc1' : striking ? '#ffbc71' : '#99edd7';
+  const fallen = e.movers.filter(m => !pieceBy(m.before.id));
+  const hurt = e.movers.filter(m => (pieceBy(m.before.id)?.hp ?? 0) < m.before.hp);
+  const verb = moving ? fallen.length ? '罠で撃破' : hurt.length ? '罠が発動' : actor.z === a.z ? '移動' : a.z > actor.z ? '上昇' : '下降' : striking ? after ? '命中' : '撃破' : healing ? '回復' : '罠を設置';
+  const result = v ? (healing ? '+' : '−') + diff + ' 魔力' + (striking && !after ? ' ・撃破' : '') : hurt.length ? verb + ' −' + (hurt[0].before.hp - (pieceBy(hurt[0].before.id)?.hp ?? 0)) : verb;
+  const actionName = moving ? '移動' : striking ? '攻撃' : healing ? '回復' : '罠を設置';
+  const caption = SIDES[actor.side] + 'の' + TYPES[actor.t].name + '　' + square(actor) + ' → ' + square(a) + '　' + actionName + (v ? '　' + result : '');
+  $(spatial ? 'isocaption' : 'flatcaption').textContent = caption;
+  $('hint').textContent = caption;
+  const trail = fxPart(root, 'fx-trail', '<path fill="none" stroke="' + color + '" stroke-width="2" stroke-dasharray="4 5" opacity=".9"/>');
+  const arc = !moving && striking && actor.t === 'bow' ? Math.min(65, 22 + Math.hypot(dx, dy) * .14) : 0;
+  const mid = mixPoint(start, end, .5);
+  trail.firstChild.setAttribute('d', 'M' + pair(start) + ' Q' + pair({
+    x: mid.x,
+    y: mid.y - arc * 2
+  }) + ' ' + pair(end));
+  const animated = moving ? e.movers.map(m => ({
+    el: fxPart(root, 'fx-' + m.before.id, effectFigure(m.before)),
+    from: effectPoint(m.before),
+    to: effectPoint(m.to),
+    lost: !pieceBy(m.before.id)
+  })) : [];
+  const attacker = moving ? null : fxPart(root, 'fx-source', effectFigure(actor));
+  const target = v ? fxPart(root, 'fx-target', effectFigure(v)) : null;
+  const bolt = fxPart(root, 'fx-projectile', striking && actor.t === 'bow' ? '<path d="M-18 0H9" stroke="#533d2e" stroke-width="4"/><path d="M-20 0H9m-28 0-5-4m5 4-5 4" stroke="#ffe9af" stroke-width="2.5" fill="none"/><path d="m13 0-10-4 2 4-2 4z" fill="#fff0bb" stroke="#916533"/>' : striking && actor.t === 'lance' ? '<path d="M-43 0-10-2 12 0-11 3z" fill="#fff3c7" stroke="#db9755"/>' : striking ? '<path d="M-26 7Q-12-8 13-7-7-2-20 8z" fill="#fff5cf" stroke="#d99860"/>' : '<circle r="5" fill="' + color + '"/>');
+  const spark = fxPart(root, 'fx-impact', '<ellipse rx="19" ry="' + (spatial ? 8 : 16) + '" fill="none" stroke="' + color + '" stroke-width="2.5"/>' + (striking ? '<path d="m0-17 2.5 10 10-8-6 10 12 1-11 3 6 8-10-4-3 11-2-12-12 6 7-10-12-3 14-1z" fill="#ffdf91" stroke="#fff1c0" stroke-width="1"/>' : healing ? '<path d="M-7-4h5v-6h4v6h5v4H2v6h-4V0h-5z" fill="#caffd5"/>' : ''));
+  const badge = fxPart(root, 'fx-result', '<rect x="-' + (result.length * 6.8 + 8) + '" y="-15" width="' + (result.length * 13.6 + 16) + '" height="24" rx="5" fill="#192a36" stroke="' + color + '"/><text y="2" text-anchor="middle" fill="' + color + '" font-size="15" font-weight="bold">' + result + '</text>');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const duration = reduced ? 650 : striking ? 1250 : moving ? 790 : 950;
+  const hitTime = moving ? .64 : .43;
+  let hitPlayed = false;
+  if (striking && !reduced) combatTone(actor.t, false);
+  function draw(time) {
+    const t = reduced ? .73 : limit(time / duration);
+    const flight = limit(t / hitTime),
+      progress = flight * flight * (3 - 2 * flight),
+      impact = limit((t - hitTime) / (1 - hitTime));
+    if (striking && flight === 1 && !hitPlayed) {
+      hitPlayed = true;
+      combatTone(actor.t, true);
+    }
+    trail.setAttribute('opacity', moving ? .55 : 1 - .55 * impact);
+    for (const item of animated) {
+      const pos = mixPoint(item.from, item.to, progress);
+      pos.y -= reduced ? 0 : 8 * Math.sin(progress * Math.PI);
+      position(item.el, pos, item.lost ? 1 - impact : 1);
+    }
+    if (attacker) {
+      const len = Math.hypot(dx, dy) || 1,
+        thrust = striking && !reduced ? Math.sin(flight * Math.PI) * (actor.t === 'bow' ? 3 : 8) : 0;
+      position(attacker, {
+        x: before.x + thrust * dx / len,
+        y: before.y + thrust * dy / len
+      }, !spatial && actor.z !== a.z ? .56 : 1);
+    }
+    if (target) position(target, {
+      x: dest.x + (reduced ? 0 : Math.sin(impact * Math.PI * 6) * (1 - impact) * 4),
+      y: dest.y
+    }, after || impact === 0 ? 1 : Math.max(0, 1 - 2 * impact));
+    const bp = mixPoint(start, end, flight);
+    bp.y -= 4 * arc * flight * (1 - flight);
+    const angle = Math.atan2(dy - 4 * arc * (1 - 2 * flight), dx) * 180 / Math.PI;
+    bolt.setAttribute('transform', 'translate(' + pair(bp) + ') rotate(' + angle + ')');
+    bolt.setAttribute('opacity', !moving && flight < 1 && !reduced ? 1 : 0);
+    spark.setAttribute('transform', 'translate(' + pair(end) + ') scale(' + (reduced ? 1 : .65 + impact * 1.65) + ')');
+    spark.setAttribute('opacity', flight === 1 ? reduced ? .75 : 1 - impact : 0);
+    const width = spatial ? 760 : 540,
+      half = result.length * 6.8 + 12;
+    position(badge, {
+      x: Math.max(half, Math.min(width - half, end.x)),
+      y: Math.max(18, end.y - (spatial ? 28 : 14) - (reduced ? 0 : impact * 13))
+    }, flight === 1 ? 1 : 0);
+  }
+  draw(0);
+  const began = performance.now();
+  const step = now => {
+    if (effect !== e) return;
+    draw(now - began);
+    if (now - began >= duration) completeEffect(e);else e.frame = requestAnimationFrame(step);
+  };
+  if (!reduced) e.frame = requestAnimationFrame(step);
+  e.timer = setTimeout(() => completeEffect(e), duration + (reduced ? 0 : 50));
+}
+function clearEffect() {
+  if (!effect) return;
+  cancelAnimationFrame(effect.frame);
+  clearTimeout(effect.timer);
+  effect = null;
+  $('isofx').replaceChildren();
+  $('flatfx').replaceChildren();
+  $('isocaption').textContent = $('flatcaption').textContent = '';
+}
+function completeEffect(e) {
+  if (effect !== e) return;
+  clearEffect();
+  if (game.winner === null && game.turn !== e.actor.side && !game.pieces.some(p => p.side === game.turn && p.z === view)) {
+    view = game.pieces.find(p => p.t === 'treasure' && p.side === game.turn).z;
+  }
+  render();
+  if (game.winner !== null) {
+    chime('win');
+    showWin();
+  } else queueCpu();
+}
+function commit(a, guard) {
+  if (effect) return;
+  const scene = captureAction(a, guard);
+  apply(game, a, guard);
+  clearPick();
+  view = a.z;
+  effect = scene;
+  save();
+  if (a.kind !== 'attack') chime(game.turn !== scene.actor.side ? 'turn' : 'move');
+  render();
+  paintAction(scene);
+}
+function aiChoice(g) {
+  const army = g.pieces.filter(p => p.side === g.turn),
+    foes = g.pieces.filter(p => p.side !== g.turn);
+  const goal = foes.find(p => p.t === 'treasure'),
+    home = army.find(p => p.t === 'treasure');
+  const danger = (p, point) => foes.reduce((v, e) => Math.max(v, distance(e, point) <= TYPES[e.t].range ? power(g, e, p) : 0), 0);
+  let best = null,
+    bestScore = -Infinity;
+  for (const p of army) {
+    const threat = danger(p, p);
+    const actions = legal(g, p);
+    if (p.t === 'clerk') actions.push(...legal(g, p, true));
+    for (const a of actions) {
+      let score = 0;
+      if (a.kind === 'attack') {
+        const q = foes.find(e => e.id === a.target),
+          v = power(g, p, q);
+        score = q.t === 'treasure' ? 1000 : 15 + Math.min(v, q.hp) * 1.4 + (v >= q.hp ? 14 : 0) + (distance(q, home) <= TYPES[q.t].range ? 15 : 0);
+      } else if (a.kind === 'heal') {
+        score = 19;
+      } else if (a.kind === 'trap') {
+        score = foes.some(e => distance(e, a) === 1) ? 5 : -9;
+      } else {
+        const d = distance(p, goal),
+          next = distance(a, goal),
+          risk = danger(p, a);
+        score = (d - next) * 4 + (threat - risk) * 1.5 - risk * .65 - Math.abs(a.z - goal.z) * 1.3 - next * .22;
+        if (next <= TYPES[p.t].range) score += 9;
+        if (p.t === 'treasure') score = threat ? (threat - risk) * 7 - risk * 2 : -15;
+        if (g.traps.some(t => t.side !== p.side && distance(t, a) === 0)) score -= 7;
+        if (g.last && distance(g.last.from, a) === 0) score -= 2;
+      }
+      score += Math.random() * .7;
+      if (score > bestScore) {
+        bestScore = score;
+        best = a;
+      }
+    }
+  }
+  return best;
+}
+function queueCpu() {
+  clearTimeout(aiTimer);
+  if (effect || !isCpu() || $('dialog').open) return;
+  aiTimer = setTimeout(() => {
+    if (effect || !isCpu() || $('dialog').open) return;
+    const a = aiChoice(game);
+    if (a) commit(a);else finishTurn();
+  }, 650);
+}
+function finishTurn() {
+  record(game, SIDES[game.turn] + '陣営が手番を終了。');
+  advance(game);
+  clearPick();
+  chime('turn');
+  save();
+  render();
+  queueCpu();
+}
+function gem(active) {
+  const palette = active ? ['#edd7a5', '#c2a36c', '#a0824f', '#ffeac0'] : ['#4b5667', '#404c60', '#344154', '#6b7482'];
+  return '<svg viewBox="0 0 16 22" aria-hidden="true"><path d="m8 1 6.6 9L8 21l-6.6-11z" fill="' + palette[1] + '" stroke="' + palette[3] + '" stroke-width=".85"/><path d="M8 2v8H2.4z" fill="' + palette[0] + '"/><path d="M8 10h5.7L8 20z" fill="' + palette[2] + '"/></svg>';
+}
+function available(p) {
+  if (!p || p.side !== actingSide() || game.winner !== null || isCpu()) return [];
+  if (game.phase === 'setup') {
+    const cells = [];
+    for (let y = 0; y < 9; y++) if (inCamp(p.side, y)) for (let x = 0; x < 9; x++) if (x !== p.x || y !== p.y) cells.push({
+      kind: 'arrange',
+      x,
+      y,
+      z: 0,
+      id: p.id
+    });
+    return cells;
+  }
+  return legal(game, p, trapMode);
+}
+function renderBoard(p, choices) {
+  const board = $('board'),
+    focused = board.contains(document.activeElement),
+    marked = new Map(choices.filter(a => a.z === view).map(a => [a.y * 9 + a.x, a]));
+  const cells = [];
+  for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+    const i = y * 9 + x,
+      q = at(game, x, y, view),
+      a = marked.get(i),
+      camp = y < 3 || y > 5,
+      even = (x + y) % 2 === 0,
+      trap = game.traps.some(t => t.x === x && t.y === y && t.z === view);
+    const showPiece = q && !effect?.hidden.has(q.id);
+    const cls = ['cell', view ? 'upper' : camp ? even ? 'cool' : '' : 'mid', even ? 'alt' : ''];
+    if (q?.id === selected) cls.push('selected');
+    if (a) cls.push(a.kind === 'attack' ? 'attack' : a.kind === 'heal' ? 'heal' : 'move');
+    if (q && q.hp < q.max) cls.push('wounded');
+    if (game.last && [game.last.from, game.last.to].some(v => v.x === x && v.y === y && v.z === view)) cls.push('last');
+    const label = LETTERS[x] + (y + 1) + ' ' + (q ? SIDES[q.side] + 'の' + TYPES[q.t].name + ' 魔力' + q.hp : '空きマス') + (trap ? ' 罠' : '') + (a ? ' ' + {
+      attack: '攻撃対象',
+      move: '移動先',
+      heal: '回復対象',
+      trap: '罠の設置先',
+      arrange: '配置先'
+    }[a.kind] : '');
+    cells.push('<button class="' + cls.join(' ') + '" data-i="' + i + '" tabindex="' + (cursor === i ? 0 : -1) + '" aria-label="' + label + '" title="' + label + '">' + (showPiece ? coin(q.t, q.side) : '') + (showPiece && q.hp < q.max ? '<span class="health"><i style="width:' + q.hp / q.max * 100 + '%"></i></span>' : '') + (trap ? '<span class="trapmark">✧</span>' : '') + '</button>');
+  }
+  board.innerHTML = cells.join('');
+  if (focused) board.children[cursor].focus({
+    preventScroll: true
+  });
+  $('layer').innerHTML = LEVELS.map((l, i) => {
+    const targets = choices.filter(a => a.z === i).length;
+    return '<option value="' + i + '" ' + (i === view ? 'selected' : '') + '>' + l + (p && targets ? ' ・候補 ' + targets : '') + '</option>';
+  }).join('');
+  $('layer').disabled = game.phase === 'setup';
+}
+function renderInfo(p) {
+  $('pieceheading').textContent = p ? '駒の情報' : '駒の手引き';
+  if (!p) {
+    const visible = new Set(game.pieces.map(q => q.t));
+    $('info').innerHTML = '<div class="pieces">' + Object.entries(TYPES).filter(([t]) => visible.has(t)).map(([t, r]) => '<div class="piecerow">' + coin(t, 0, 'mini-coin') + '<span class="pname">' + r.name + '</span><span class="role">' + r.short + '</span></div>').join('') + '</div>';
+    return;
+  }
+  const t = TYPES[p.t],
+    s = stats(game, p),
+    treasure = p.t === 'treasure';
+  const v = treasure ? [0, 0, 1] : [s.atk * t.mult, s.def, s.speed];
+  const desc = treasure ? escorts(game, p).length ? '隣の味方が護衛し、自陣内を1マス移動できます。' : '隣のマスに味方の護衛が必要です。' : t.range ? '縦・横・斜めに' + t.range + 'マス以内の敵を攻撃できます。' : p.t === 'clerk' ? '隣の空きマスに罠を置けます。' : '隣接する味方の魔力を3回復できます。';
+  $('info').innerHTML = '<div class="piece-detail"><div class="detailtitle">' + coin(p.t, p.side) + '<div><small>' + SIDES[p.side] + '陣営 ・ ' + square(p) + '</small><h3>' + t.name + '</h3></div></div><div class="manaline">魔力 <b>' + p.hp + ' / ' + p.max + '</b><div class="bar"><i style="width:' + p.hp / p.max * 100 + '%"></i></div></div><div class="stats">' + ['攻撃力', '防御力', '速さ'].map((label, i) => '<span>' + label + '<b>' + v[i] + '</b></span>').join('') + '</div><p class="detailtext">' + desc + '</p>' + (p.t === 'clerk' && game.phase === 'play' && p.side === game.turn && !isCpu() && game.winner === null ? '<button class="plainbtn" id="trapbtn">' + (trapMode ? '移動に戻る' : '罠を設置する') + '</button>' : '') + '</div>';
+  if ($('trapbtn')) $('trapbtn').onclick = () => {
+    trapMode = !trapMode;
+    notice = '';
+    render();
+  };
+}
+function render() {
+  const p = pieceBy(selected),
+    choices = effect ? [] : available(p),
+    setup = game.phase === 'setup',
+    won = game.winner !== null,
+    side = actingSide(),
+    cap = game.cfg.stones + 2;
+  $('mode').innerHTML = icon(game.cfg.mode === 'cpu' ? 'cpu' : 'people') + (game.cfg.mode === 'cpu' ? 'CPU対局' : 'ふたり対局');
+  $('blacktag').textContent = game.cfg.mode === 'cpu' ? 'CPU' : 'プレイヤー2';
+  $('whitetag').textContent = game.cfg.mode === 'cpu' ? 'あなた' : 'プレイヤー1';
+  $('count').innerHTML = '残り駒 <b>' + game.pieces.filter(q => q.side === 0).length + '</b> 枚';
+  renderBoard(p, choices);
+  syncView(choices);
+  renderInfo(p);
+  $('turnnumber').textContent = setup ? '初期配置' : '第 ' + game.turnNo + ' 手番';
+  $('turntitle').textContent = won ? SIDES[game.winner] + '陣営の勝利' : setup ? SIDES[side] + '陣営の配置' : SIDES[side] + '陣営の手番';
+  $('remaininglabel').textContent = setup ? '難易度' : '残り行動数';
+  $('gems').innerHTML = Array.from({
+    length: setup ? game.cfg.stones : cap
+  }, (_, i) => gem(setup || i < game.left)).join('') + '<b>' + (setup ? '魔石 ' + game.cfg.stones : game.left + ' / ' + cap) + '</b>';
+  $('endturn').disabled = !!effect || isCpu();
+  $('endturn').innerHTML = (effect ? '行動中…' : won ? 'もう一度遊ぶ' : setup ? '配置を確定する' : isCpu() ? 'CPUが思考中…' : '手番を終える') + icon('arrow');
+  const hint = won ? SIDES[game.winner] + '陣営が相手の宝を奪いました。' : setup ? '自陣の駒を選び、配置先を選んでください。' : isCpu() ? '黒陣営が次の手を考えています。' : p && p.side === side ? trapMode ? '罠を置くマスを選んでください。' : choices.length ? '移動先か対象の駒を選んでください。段も切り替えられます。' : 'この駒は行動できません。ほかの駒を選んでください。' : SIDES[side] + '陣営の駒を選んでください。';
+  $('hint').textContent = notice || hint;
+  $('logcount').textContent = game.serial + ' 件';
+  const history = $('history');
+  history.replaceChildren(...game.events.map(e => {
+    const row = document.createElement('div'),
+      num = document.createElement('span'),
+      msg = document.createElement('span');
+    row.className = 'logline';
+    num.className = 'lognum';
+    num.textContent = e.turn;
+    msg.textContent = e.message;
+    row.append(num, msg);
+    return row;
+  }));
+}
+function modal(title, html, onClose) {
+  if (effect) {
+    clearEffect();
+    render();
+  }
+  clearTimeout(aiTimer);
+  dialogClose = onClose || null;
+  $('dtitle').textContent = title;
+  $('dbody').innerHTML = html;
+  if (!$('dialog').open) $('dialog').showModal();
+  $('dialog').scrollTop = 0;
+}
+function closeDialog() {
+  $('dialog').close();
+}
+$('close').onclick = closeDialog;
+$('dialog').addEventListener('close', () => {
+  const cb = dialogClose;
+  dialogClose = null;
+  if (cb) cb();
+  queueCpu();
+});
+$('dialog').addEventListener('click', e => {
+  if (e.target !== $('dialog')) return;
+  const r = $('dialog').getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog();
+});
+function showWin() {
+  modal('対局終了', '<h3>' + SIDES[game.winner] + '陣営の勝利</h3><p>第' + game.turnNo + '手番で相手の宝を奪いました。</p><div class="actions"><button class="outlinebtn" id="review">盤面を見る</button><button class="solidbtn" id="again">新しい対局</button></div>');
+  $('review').onclick = closeDialog;
+  $('again').onclick = newGame;
+}
+function start(cfg, first, drawing = '') {
+  game = makeGame(cfg, first);
+  if (drawing) record(game, drawing);
+  view = 0;
+  cursor = !cfg.arrange && first ? 4 : 76;
+  clearPick();
+  save();
+  closeDialog();
+  render();
+  queueCpu();
+}
+function newGame() {
+  const c = game.cfg,
+    opts = (arr, sel) => arr.map(([v, n]) => '<option value="' + v + '" ' + (v === sel ? 'selected' : '') + '>' + n + '</option>').join('');
+  const buildopts = s => opts(Object.entries(BUILDS).map(([k, v]) => [k, v.name + '（' + v.atk + ' / ' + v.def + ' / ' + v.speed + '）']), s);
+  modal('新しい対局', '<form id="form"><label class="formrow">対戦相手<select id="cfgmode">' + opts([['cpu', 'CPU'], ['local', '同じ端末でふたり']], c.mode) + '</select></label><label class="formrow">難易度<select id="stones">' + opts([1, 2, 3, 4, 5].map(x => [x, '魔石 ' + x + ' 個 ・ ' + (x + 2) + ' 行動']), c.stones) + '</select></label><p class="note" id="stonehint"></p><label class="formrow" style="margin-top:15px">先手<select id="first">' + opts([['white', '白陣営'], ['black', '黒陣営'], ['draw', '駒当てで決める']], c.first) + '</select></label><details><summary>魔力配分と初期配置</summary><p class="note" style="margin:8px 0 12px">数値は攻撃・防御・速さの順です。陣営ごとに配分を選べます。</p><label class="formrow">白の配分<select id="build0">' + buildopts(c.builds[0]) + '</select></label><label class="formrow">黒の配分<select id="build1">' + buildopts(c.builds[1]) + '</select></label><label class="formrow">開始前に駒の配置を調整する<input type="checkbox" id="arrange" ' + (c.arrange ? 'checked' : '') + '></label></details><div class="actions"><button type="button" id="cancel" class="outlinebtn">戻る</button><button class="solidbtn">対局を始める</button></div></form>');
+  const stoneHint = () => {
+    $('stonehint').textContent = ['初対戦の配置。宝・剣・槍・弓を使います。', '文官が加わり、罠を使えます。', '文官と補給が加わり、罠と回復を使えます。', '魔石3個の編成に、弓を1枚加えます。', '魔石4個の編成に、槍を1枚加えます。'][Number($('stones').value) - 1];
+  };
+  stoneHint();
+  $('stones').onchange = stoneHint;
+  $('cancel').onclick = closeDialog;
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const cfg = {
+      mode: $('cfgmode').value,
+      stones: Number($('stones').value),
+      first: $('first').value,
+      builds: [$('build0').value, $('build1').value],
+      arrange: $('arrange').checked
+    };
+    if (cfg.first !== 'draw') {
+      start(cfg, cfg.first === 'white' ? 0 : 1);
+      return;
+    }
+    const winningHand = Math.random() < .5 ? '左' : '右';
+    modal('先手の駒当て', '<p>黒陣営が両手に文官と補給をひとつずつ隠しました。白陣営は、文官があると思う手を選んでください。</p><div class="handchoices"><button class="outlinebtn" id="leftHand">左の手</button><button class="outlinebtn" id="rightHand">右の手</button></div>');
+    for (const [id, hand] of [['leftHand', '左'], ['rightHand', '右']]) $(id).onclick = () => {
+      const first = hand === winningHand ? 0 : 1;
+      start(cfg, first, hand + 'の手は' + (first ? '補給' : '文官') + '。' + SIDES[first] + '陣営が先手です。');
+    };
+  };
+}
+function guide() {
+  const rows = Object.entries(TYPES).map(([t, r]) => coin(t, 0) + '<span><b>' + r.name + '</b>　' + r.short + '</span>').join('');
+  modal('遊び方', '<h3>相手の宝を奪う</h3><p>白と黒が交互に駒を操作します。敵の宝の魔力を0にした陣営の勝利です。</p><h3>ひと手の進め方</h3><ol><li>自陣営の駒を選ぶと、動けるマスに緑の点、攻撃できる敵に赤い枠が付きます。</li><li>行き先か敵を選んで1行動を使います。同じ駒を続けて動かせます。立体表示では地上と空中3段が重なり、選択中の段が色付きで表示されます。盤の下の段ボタンで移動先や攻撃対象の段を選んでください。「視点を回転」で反対側も確認できます。平面表示では盤上部の段メニューを使います。</li><li>行動を使い切ると相手の手番です。「手番を終える」で早めに交代できます。</li></ol><details open><summary>駒の役割</summary><div class="rulegrid">' + rows + '</div><p>宝は隣り合う味方を1枚伴い、自陣の3列内を動きます。護衛は宝が離れたマスに入ります。</p></details><details><summary>盤面と戦闘</summary><p>盤は9×9マスで、地上と空中3段がつながっています。縦・横・斜め・上下の隣接マスを1マスと数えます。移動は空きマスを通り、攻撃は射程内の敵にその場から届きます。</p><p>攻撃力は配分値に武器の倍率を掛けた値です。防御力を超えた分だけ敵の魔力が減り、0になるとその駒は盤を去ります。取った駒は再利用できません。</p></details><details><summary>このHTML版の対局設定</summary><p>初期設定は資料にある初対戦の配置を使った魔石1個の対局です。資料で数値が示されていない部分には、この版の取り決めを使っています。</p><ul><li>宝の魔力は1、防御力は0です。ほかの駒の魔力は6で、攻撃・防御・速さに合計7を配分します。</li><li>1手番の行動数は魔石の数＋2です。2個で文官、3個で補給、4個で弓、5個で槍を追加します。</li><li>文官は同じ段の隣に罠を1つ置けます。敵が踏むと魔力が2減り、罠は消えます。補給は隣の味方の魔力を3回復します。</li><li>宝が自陣を出る反則は、移動候補から除いています。宝を移動するときは護衛を選べます。</li></ul></details><details><summary>操作と保存</summary><p>盤にキーボードのフォーカスを合わせ、矢印キーでマスを移動し、Enterまたはスペースで選べます。Escで選択を解除します。対局は操作ごとにこのブラウザに保存されます。</p></details><div class="actions"><button class="solidbtn" id="return">対局に戻る</button></div>');
+  $('return').onclick = closeDialog;
+}
+function pickCell(i) {
+  if (effect) return;
+  const x = i % 9,
+    y = Math.floor(i / 9),
+    p = pieceBy(selected),
+    q = at(game, x, y, view),
+    a = available(p).find(v => v.x === x && v.y === y && v.z === view);
+  cursor = i;
+  notice = '';
+  if (a) {
+    if (a.kind === 'arrange') {
+      if (q) Object.assign(q, {
+        x: p.x,
+        y: p.y
+      });
+      Object.assign(p, {
+        x,
+        y
+      });
+      clearPick();
+      save();
+      render();
+      return;
+    }
+    if (p.t === 'treasure' && a.kind === 'move') {
+      const list = escorts(game, p);
+      if (list.length > 1) {
+        modal('護衛を選択', '<p>宝を ' + square(a) + ' に移動します。宝の元のマスに移る味方を選んでください。</p><div class="handchoices" style="flex-wrap:wrap">' + list.map(v => '<button class="outlinebtn" data-escort="' + v.id + '">' + TYPES[v.t].name + ' ' + square(v) + '</button>').join('') + '</div>');
+        document.querySelectorAll('[data-escort]').forEach(b => b.onclick = () => {
+          closeDialog();
+          commit(a, b.dataset.escort);
+        });
+        return;
+      }
+    }
+    commit(a);
+    return;
+  }
+  if (q) {
+    if (selected === q.id) clearPick();else {
+      selected = q.id;
+      trapMode = false;
+      if (q.side !== actingSide() && !isCpu() && game.winner === null) notice = SIDES[q.side] + 'の' + TYPES[q.t].name + 'です。自陣営の駒を選んでください。';
+    }
+  } else if (p) {
+    clearPick();
+  } else if (!isCpu() && game.winner === null) {
+    notice = SIDES[actingSide()] + '陣営の駒を選んでください。';
+  }
+  render();
+}
+$('board').onclick = e => {
+  const b = e.target.closest('[data-i]');
+  if (b) pickCell(Number(b.dataset.i));
+};
+$('board').onkeydown = e => {
+  const d = {
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0]
+  }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const x = Math.min(8, Math.max(0, cursor % 9 + d[0])),
+    y = Math.min(8, Math.max(0, Math.floor(cursor / 9) + d[1]));
+  $('board').children[cursor].tabIndex = -1;
+  cursor = y * 9 + x;
+  const b = $('board').children[cursor];
+  b.tabIndex = 0;
+  b.focus({
+    preventScroll: true
+  });
+};
+document.addEventListener('keydown', e => {
+  if (!effect && e.key === 'Escape' && !$('dialog').open) {
+    clearPick();
+    render();
+  }
+});
+$('layer').onchange = e => {
+  showLevel(Number(e.target.value));
+};
+$('endturn').onclick = () => {
+  if (game.winner !== null) {
+    newGame();
+    return;
+  }
+  if (isCpu()) return;
+  if (game.phase === 'setup') {
+    if (game.setupSide === 0 && game.cfg.mode === 'local') game.setupSide = 1;else {
+      game.phase = 'play';
+      record(game, '初期配置が確定しました。');
+    }
+    clearPick();
+    save();
+    render();
+    queueCpu();
+    return;
+  }
+  modal('手番を終えますか？', '<p>残り' + game.left + '行動を使わずに、' + SIDES[1 - game.turn] + '陣営に手番を渡します。</p><div class="actions"><button class="outlinebtn" id="keep">対局に戻る</button><button class="solidbtn" id="pass">手番を終える</button></div>');
+  $('keep').onclick = closeDialog;
+  $('pass').onclick = () => {
+    closeDialog();
+    finishTurn();
+  };
+};
+$('newgame').onclick = newGame;
+document.querySelectorAll('[data-guide]').forEach(b => b.onclick = guide);
+$('room').onclick = () => {
+  const tile = spatial ? $('world').querySelector('.iso-tile[data-i="' + cursor + '"]') : $('board').children[cursor];
+  tile.focus();
+};
+$('audio').onclick = () => {
+  soundOn = !soundOn;
+  if (soundOn) {
+    enableSound();
+    chime('move');
+  }
+  try {
+    localStorage.setItem(SOUND, soundOn ? 'on' : 'off');
+  } catch {}
+  audioUI();
+};
+document.addEventListener('pointerdown', () => {
+  if (soundOn) enableSound();
+}, {
+  once: true
+});
+initDecor();
+audioUI();
+render();
+queueCpu();
+</script>
+</body>
+</html>

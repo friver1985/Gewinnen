@@ -67,3 +67,8 @@ test('unselected airborne pieces can still be selected directly', async () => {
   const p = { x: 4, y: 7, z: 2 };
   assert.equal(resolveBoardPick({ cell: { x: 4, y: 8, z: 0 }, choices: [], pieceHits: [p], selected: null, level: 0 }), p);
 });
+test('an expanded destination on another floor remains directly clickable', async () => {
+  const { resolveBoardPick } = await import('../board-picking.mjs');
+  const destination = { x: 4, y: 7, z: 1, kind: 'move' };
+  assert.equal(resolveBoardPick({ cell: { x: 3, y: 5, z: 0 }, choices: [destination], actionHits: [destination], pieceHits: [{ x: 3, y: 5, z: 0 }], selected: 'white-sword', level: 0 }), destination);
+});

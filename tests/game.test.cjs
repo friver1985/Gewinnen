@@ -9,17 +9,32 @@ const context = vm.createContext({ document: { querySelectorAll: () => [] }, loc
 vm.runInContext(script.slice(0, script.indexOf('// Orthographic projection.')) + '\nthis.engine = { makeGame, defaults, legal, apply, damage, readSaved, distance, neighbors, escorts };', context);
 const { makeGame, defaults, legal, apply, damage } = context.engine;
 
-test('height is added to horizontal distance instead of sharing a step', () => {
+test('horizontal, vertical and floor differences each consume distance', () => {
   const { distance, neighbors } = context.engine;
   const p = { x: 4, y: 4, z: 0 };
-  assert.equal(distance(p, { x: 7, y: 6, z: 3 }), 6);
-  assert.equal(distance(p, { x: 5, y: 5, z: 0 }), 1);
+  assert.equal(distance(p, { x: 7, y: 6, z: 3 }), 8);
+  assert.equal(distance(p, { x: 5, y: 5, z: 0 }), 2);
   assert.equal(distance(p, { x: 4, y: 4, z: 1 }), 1);
   assert.equal(distance(p, { x: 5, y: 4, z: 1 }), 2);
   const points = [];
   neighbors(p, (x, y, z) => points.push({ x, y, z }));
-  assert.equal(points.length, 9);
+  assert.equal(points.length, 5);
   assert.ok(points.every(q => distance(p, q) === 1));
+});
+
+test('diagonal movement and attacks require two steps on the same floor', () => {
+  const g = makeGame({ ...defaults });
+  const p = g.pieces.find(p => p.t === 'sword' && p.side === 0);
+  const enemy = g.pieces.find(p => p.t === 'sword' && p.side === 1);
+  Object.assign(p, { x: 4, y: 4, z: 0 });
+  Object.assign(enemy, { x: 5, y: 5, z: 0 });
+  g.pieces = [p, enemy];
+  assert.ok(!legal(g, p).some(a => a.kind === 'attack'));
+  assert.ok(!legal(g, p).some(a => a.kind === 'move' && a.x === 3 && a.y === 3));
+  g.cfg = { ...g.cfg, builds: ['swift', 'balanced'] };
+  assert.ok(legal(g, p).some(a => a.kind === 'move' && a.x === 3 && a.y === 3));
+  p.t = 'lance';
+  assert.ok(legal(g, p).some(a => a.kind === 'attack'));
 });
 test('speed one permits vertical ascent but not a diagonal ascent', () => {
   const g = makeGame({ ...defaults });

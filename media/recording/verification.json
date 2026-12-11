@@ -1,0 +1,145 @@
+{
+  "frames": 600,
+  "fps": 30,
+  "durationSeconds": 20,
+  "probe": {
+    "preparedActions": 14,
+    "legallyPrepared": true,
+    "blackPassesDuringPreparation": true,
+    "size": [
+      1280,
+      720
+    ]
+  },
+  "final": {
+    "winner": 0,
+    "treasure": {
+      "id": "1-12",
+      "t": "treasure",
+      "side": 1,
+      "x": 4,
+      "y": 3,
+      "z": 0,
+      "hp": 1,
+      "max": 1
+    },
+    "snapshots": [
+      {
+        "time": 1700,
+        "action": {
+          "kind": "move",
+          "id": "0-0",
+          "x": 1,
+          "y": 6,
+          "z": 1,
+          "path": [
+            {
+              "x": 1,
+              "y": 6,
+              "z": 1
+            }
+          ]
+        },
+        "actual": {
+          "x": 1,
+          "y": 6,
+          "z": 1
+        },
+        "winner": null
+      },
+      {
+        "time": 3500,
+        "action": {
+          "kind": "move",
+          "id": "0-0",
+          "x": 1,
+          "y": 6,
+          "z": 2,
+          "path": [
+            {
+              "x": 1,
+              "y": 6,
+              "z": 2
+            }
+          ]
+        },
+        "actual": {
+          "x": 1,
+          "y": 6,
+          "z": 2
+        },
+        "winner": null
+      },
+      {
+        "time": 11000,
+        "action": {
+          "kind": "move",
+          "id": "1-12",
+          "x": 4,
+          "y": 1,
+          "z": 0,
+          "path": [
+            {
+              "x": 4,
+              "y": 1,
+              "z": 0
+            }
+          ]
+        },
+        "actual": {
+          "x": 4,
+          "y": 1,
+          "z": 0
+        },
+        "winner": null
+      },
+      {
+        "time": 12700,
+        "action": {
+          "kind": "move",
+          "id": "1-12",
+          "x": 4,
+          "y": 2,
+          "z": 0,
+          "path": [
+            {
+              "x": 4,
+              "y": 2,
+              "z": 0
+            }
+          ]
+        },
+        "actual": {
+          "x": 4,
+          "y": 2,
+          "z": 0
+        },
+        "winner": null
+      },
+      {
+        "time": 14500,
+        "action": {
+          "kind": "move",
+          "id": "1-12",
+          "x": 4,
+          "y": 3,
+          "z": 0,
+          "path": [
+            {
+              "x": 4,
+              "y": 3,
+              "z": 0
+            }
+          ]
+        },
+        "actual": {
+          "x": 4,
+          "y": 3,
+          "z": 0
+        },
+        "winner": 0
+      }
+    ]
+  },
+  "errors": []
+}

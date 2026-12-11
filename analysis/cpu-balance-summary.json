@@ -1,0 +1,463 @@
+{
+  "metadata": {
+    "sourceHash": "e45b22376e59413b86c864c11a11db8314c7b63002e34e757e5275c31ba91fc1",
+    "trialsPerCell": 500,
+    "maxTurns": 200,
+    "repetitionThreshold": 3,
+    "seedBase": 20261211,
+    "stones": 1,
+    "initialPosition": "existing asymmetric white/black positions",
+    "elapsedSeconds": 20.461
+  },
+  "total": {
+    "games": 4000,
+    "decided": 3999,
+    "repetitions": 1,
+    "turnLimits": 0,
+    "whiteWins": 1649,
+    "firstWins": 1816,
+    "secondWins": 2183,
+    "firstWinRate": 0.4541135283820955,
+    "firstWinRate95CI": [
+      0.4387332110109511,
+      0.4695819219186158
+    ],
+    "mixedDecided": 1999,
+    "swiftWins": 31,
+    "balancedWins": 1968,
+    "swiftWinRate": 0.015507753876938469,
+    "swiftWinRate95CI": [
+      0.01094638712429737,
+      0.0219277053650937
+    ],
+    "meanTurns": 32.634,
+    "winReasons": {
+      "treasure_out_of_camp": 423,
+      "treasure_only": 3576
+    }
+  },
+  "groups": [
+    {
+      "builds": [
+        "balanced",
+        "balanced"
+      ],
+      "first": 0,
+      "games": 500,
+      "decided": 500,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 54,
+      "firstWins": 54,
+      "secondWins": 446,
+      "firstWinRate": 0.108,
+      "firstWinRate95CI": [
+        0.08372241545896647,
+        0.13825528546926177
+      ],
+      "mixedDecided": 0,
+      "swiftWins": 0,
+      "balancedWins": 0,
+      "swiftWinRate": null,
+      "swiftWinRate95CI": null,
+      "meanTurns": 31.336,
+      "winReasons": {
+        "treasure_out_of_camp": 15,
+        "treasure_only": 485
+      }
+    },
+    {
+      "builds": [
+        "balanced",
+        "balanced"
+      ],
+      "first": 1,
+      "games": 500,
+      "decided": 500,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 90,
+      "firstWins": 410,
+      "secondWins": 90,
+      "firstWinRate": 0.82,
+      "firstWinRate95CI": [
+        0.7839246244600844,
+        0.8511956196801373
+      ],
+      "mixedDecided": 0,
+      "swiftWins": 0,
+      "balancedWins": 0,
+      "swiftWinRate": null,
+      "swiftWinRate95CI": null,
+      "meanTurns": 32.224,
+      "winReasons": {
+        "treasure_out_of_camp": 20,
+        "treasure_only": 480
+      }
+    },
+    {
+      "builds": [
+        "swift",
+        "balanced"
+      ],
+      "first": 0,
+      "games": 500,
+      "decided": 500,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 0,
+      "firstWins": 0,
+      "secondWins": 500,
+      "firstWinRate": 0,
+      "firstWinRate95CI": [
+        0,
+        0.007624618530903363
+      ],
+      "mixedDecided": 500,
+      "swiftWins": 0,
+      "balancedWins": 500,
+      "swiftWinRate": 0,
+      "swiftWinRate95CI": [
+        0,
+        0.007624618530903363
+      ],
+      "meanTurns": 25.804,
+      "winReasons": {
+        "treasure_out_of_camp": 4,
+        "treasure_only": 496
+      }
+    },
+    {
+      "builds": [
+        "swift",
+        "balanced"
+      ],
+      "first": 1,
+      "games": 500,
+      "decided": 500,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 5,
+      "firstWins": 495,
+      "secondWins": 5,
+      "firstWinRate": 0.99,
+      "firstWinRate95CI": [
+        0.976806564621235,
+        0.9957213092184797
+      ],
+      "mixedDecided": 500,
+      "swiftWins": 5,
+      "balancedWins": 495,
+      "swiftWinRate": 0.01,
+      "swiftWinRate95CI": [
+        0.004278690781520357,
+        0.023193435378764938
+      ],
+      "meanTurns": 29.506,
+      "winReasons": {
+        "treasure_out_of_camp": 13,
+        "treasure_only": 487
+      }
+    },
+    {
+      "builds": [
+        "balanced",
+        "swift"
+      ],
+      "first": 0,
+      "games": 500,
+      "decided": 500,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 481,
+      "firstWins": 481,
+      "secondWins": 19,
+      "firstWinRate": 0.962,
+      "firstWinRate95CI": [
+        0.9414147746007343,
+        0.9755400778767108
+      ],
+      "mixedDecided": 500,
+      "swiftWins": 19,
+      "balancedWins": 481,
+      "swiftWinRate": 0.038,
+      "swiftWinRate95CI": [
+        0.024459922123289107,
+        0.0585852253992656
+      ],
+      "meanTurns": 35.17,
+      "winReasons": {
+        "treasure_out_of_camp": 33,
+        "treasure_only": 467
+      }
+    },
+    {
+      "builds": [
+        "balanced",
+        "swift"
+      ],
+      "first": 1,
+      "games": 500,
+      "decided": 499,
+      "repetitions": 1,
+      "turnLimits": 0,
+      "whiteWins": 492,
+      "firstWins": 7,
+      "secondWins": 492,
+      "firstWinRate": 0.014028056112224449,
+      "firstWinRate95CI": [
+        0.006811358153206442,
+        0.02867019309474122
+      ],
+      "mixedDecided": 499,
+      "swiftWins": 7,
+      "balancedWins": 492,
+      "swiftWinRate": 0.014028056112224449,
+      "swiftWinRate95CI": [
+        0.006811358153206442,
+        0.02867019309474122
+      ],
+      "meanTurns": 31.922,
+      "winReasons": {
+        "treasure_out_of_camp": 27,
+        "treasure_only": 472
+      }
+    },
+    {
+      "builds": [
+        "swift",
+        "swift"
+      ],
+      "first": 0,
+      "games": 500,
+      "decided": 500,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 198,
+      "firstWins": 198,
+      "secondWins": 302,
+      "firstWinRate": 0.396,
+      "firstWinRate95CI": [
+        0.35408095329434175,
+        0.43950496736008615
+      ],
+      "mixedDecided": 0,
+      "swiftWins": 0,
+      "balancedWins": 0,
+      "swiftWinRate": null,
+      "swiftWinRate95CI": null,
+      "meanTurns": 37.824,
+      "winReasons": {
+        "treasure_out_of_camp": 134,
+        "treasure_only": 366
+      }
+    },
+    {
+      "builds": [
+        "swift",
+        "swift"
+      ],
+      "first": 1,
+      "games": 500,
+      "decided": 500,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 329,
+      "firstWins": 171,
+      "secondWins": 329,
+      "firstWinRate": 0.342,
+      "firstWinRate95CI": [
+        0.3017647943001571,
+        0.3846445851556084
+      ],
+      "mixedDecided": 0,
+      "swiftWins": 0,
+      "balancedWins": 0,
+      "swiftWinRate": null,
+      "swiftWinRate95CI": null,
+      "meanTurns": 37.286,
+      "winReasons": {
+        "treasure_out_of_camp": 177,
+        "treasure_only": 323
+      }
+    }
+  ],
+  "buildMatchups": [
+    {
+      "builds": [
+        "balanced",
+        "balanced"
+      ],
+      "games": 1000,
+      "decided": 1000,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 144,
+      "firstWins": 464,
+      "secondWins": 536,
+      "firstWinRate": 0.464,
+      "firstWinRate95CI": [
+        0.4332867721553454,
+        0.4949887645428749
+      ],
+      "mixedDecided": 0,
+      "swiftWins": 0,
+      "balancedWins": 0,
+      "swiftWinRate": null,
+      "swiftWinRate95CI": null,
+      "meanTurns": 31.78,
+      "winReasons": {
+        "treasure_out_of_camp": 35,
+        "treasure_only": 965
+      }
+    },
+    {
+      "builds": [
+        "swift",
+        "balanced"
+      ],
+      "games": 1000,
+      "decided": 1000,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 5,
+      "firstWins": 495,
+      "secondWins": 505,
+      "firstWinRate": 0.495,
+      "firstWinRate95CI": [
+        0.46408970934046934,
+        0.5259485596453947
+      ],
+      "mixedDecided": 1000,
+      "swiftWins": 5,
+      "balancedWins": 995,
+      "swiftWinRate": 0.005,
+      "swiftWinRate95CI": [
+        0.0021375039957652504,
+        0.011651125604761368
+      ],
+      "meanTurns": 27.655,
+      "winReasons": {
+        "treasure_out_of_camp": 17,
+        "treasure_only": 983
+      }
+    },
+    {
+      "builds": [
+        "balanced",
+        "swift"
+      ],
+      "games": 1000,
+      "decided": 999,
+      "repetitions": 1,
+      "turnLimits": 0,
+      "whiteWins": 973,
+      "firstWins": 488,
+      "secondWins": 511,
+      "firstWinRate": 0.48848848848848847,
+      "firstWinRate95CI": [
+        0.4575943735394908,
+        0.5194707980688669
+      ],
+      "mixedDecided": 999,
+      "swiftWins": 26,
+      "balancedWins": 973,
+      "swiftWinRate": 0.026026026026026026,
+      "swiftWinRate95CI": [
+        0.017821697707190214,
+        0.03786167242823296
+      ],
+      "meanTurns": 33.546,
+      "winReasons": {
+        "treasure_out_of_camp": 60,
+        "treasure_only": 939
+      }
+    },
+    {
+      "builds": [
+        "swift",
+        "swift"
+      ],
+      "games": 1000,
+      "decided": 1000,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 527,
+      "firstWins": 369,
+      "secondWins": 631,
+      "firstWinRate": 0.369,
+      "firstWinRate95CI": [
+        0.3396466328702678,
+        0.3993560145593666
+      ],
+      "mixedDecided": 0,
+      "swiftWins": 0,
+      "balancedWins": 0,
+      "swiftWinRate": null,
+      "swiftWinRate95CI": null,
+      "meanTurns": 37.555,
+      "winReasons": {
+        "treasure_out_of_camp": 311,
+        "treasure_only": 689
+      }
+    }
+  ],
+  "mixedByInitiative": [
+    {
+      "swiftFirst": false,
+      "games": 1000,
+      "decided": 1000,
+      "repetitions": 0,
+      "turnLimits": 0,
+      "whiteWins": 486,
+      "firstWins": 976,
+      "secondWins": 24,
+      "firstWinRate": 0.976,
+      "firstWinRate95CI": [
+        0.9645368449129426,
+        0.9838199476328138
+      ],
+      "mixedDecided": 1000,
+      "swiftWins": 24,
+      "balancedWins": 976,
+      "swiftWinRate": 0.024,
+      "swiftWinRate95CI": [
+        0.016180052367186296,
+        0.03546315508705749
+      ],
+      "meanTurns": 32.338,
+      "winReasons": {
+        "treasure_out_of_camp": 46,
+        "treasure_only": 954
+      }
+    },
+    {
+      "swiftFirst": true,
+      "games": 1000,
+      "decided": 999,
+      "repetitions": 1,
+      "turnLimits": 0,
+      "whiteWins": 492,
+      "firstWins": 7,
+      "secondWins": 992,
+      "firstWinRate": 0.007007007007007007,
+      "firstWinRate95CI": [
+        0.0033982273260383597,
+        0.014392817640584483
+      ],
+      "mixedDecided": 999,
+      "swiftWins": 7,
+      "balancedWins": 992,
+      "swiftWinRate": 0.007007007007007007,
+      "swiftWinRate95CI": [
+        0.0033982273260383597,
+        0.014392817640584483
+      ],
+      "meanTurns": 28.863,
+      "winReasons": {
+        "treasure_out_of_camp": 31,
+        "treasure_only": 968
+      }
+    }
+  ]
+}

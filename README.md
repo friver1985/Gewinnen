@@ -7,7 +7,9 @@
 `index.html` をブラウザで開くだけで遊べます。インストールやビルドは不要です。
 
 - CPU対戦、同じ端末での2人対戦
-- 地上＋空中3段の立体盤、平面表示への切り替え
+- Three.jsによる地上＋空中3段の立体盤、平面表示への切り替え
+- 右ドラッグで視点回転、ホイールでズーム（タッチ操作にも対応）
+- 空中の駒を全段表示し、駒名と地上への補助線で位置を確認
 - 移動・攻撃・罠・回復、初期配置と魔力配分の設定
 - ブラウザへの対局の自動保存
 - 画面内の「遊び方」でルールと操作を確認
@@ -23,5 +25,9 @@ GitHubの **Settings → Pages → Build and deployment → Source** を **GitHu
 
 ## 検証
 
+ローカルで3D表示を使う場合は `python -m http.server 8765` などでHTTPサーバーを起動し、`http://localhost:8765` を開きます。HTMLを直接開いた場合やWebGL非対応環境ではSVG表示を使用します。
+
 Node.js 20以降で `node --test tests/game.test.cjs` を実行します。
 GitHub Actionsでもゲームの基本動作を検証してから公開します。
+
+Three.js 0.160.1とOrbitControlsを`vendor/`に同梱しています。ライセンスは`vendor/THREE-LICENSE.txt`に記載しています。

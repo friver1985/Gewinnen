@@ -1393,6 +1393,12 @@ dialog h2 {
 .tabletop.spatial:before{opacity:.16;background:repeating-linear-gradient(29deg,#8facae3d 0 1px,transparent 1px 29px),repeating-linear-gradient(-28deg,#8facae3d 0 1px,transparent 1px 29px)}
 .tabletop.spatial .frame,.tabletop:not(.spatial) .theater,.tabletop:not(.spatial) .floors,.tabletop.spatial .flat-level{display:none}
 .theater{position:relative}
+.webgl-board{height:600px;position:relative;touch-action:none}
+.webgl-board canvas{display:block;width:100%;height:100%;outline-offset:-4px}
+.webgl-board[hidden]{display:none}
+.theater.webgl-ready #spaceboard{display:none}
+.camera-hint{position:absolute;left:12px;top:12px;right:135px;color:#c4d8dc;font-size:12px;pointer-events:none}
+@media(max-width:700px){.webgl-board{height:520px}.camera-hint{font-size:11px;right:105px}}
 #spaceboard{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .orbit{position:absolute;right:12px;top:11px;display:flex;align-items:center;gap:5px;border:1px solid #8d9d9f59;border-radius:5px;padding:5px 8px;color:#e4decc;background:#20313dd9;font-size:11px}
 .orbit:hover:enabled{background:#3b505b}
@@ -1875,6 +1881,7 @@ function clearPick() {
   notice = '';
 }
 // Orthographic projection. All floors and figures share the same three world axes.
+let threeBoard = null;
 let spatial = true;
 let bearing = 0;
 const smallScreen = matchMedia('(max-width: 700px)');
@@ -2092,7 +2099,10 @@ function syncView(choices) {
     b.classList.toggle('threat', !!attacks);
     b.querySelector('small').textContent = attacks ? '攻撃' + attacks : moves ? '候補' + moves : count + '駒';
   }
-  if (spatial) renderSpace(choices);
+  if (spatial) {
+    if (threeBoard) threeBoard.update(game, choices, selected, view, effect);
+    else renderSpace(choices);
+  }
 }
 function changeView(useSpace) {
   if (effect) return;
@@ -2115,6 +2125,7 @@ $('isoBtn').onclick = () => changeView(true);
 $('flatBtn').onclick = () => changeView(false);
 $('rotate').onclick = () => {
   if (!effect) {
+    if (threeBoard) { threeBoard.rotate(); return; }
     bearing = (bearing + 1) % 4;
     render();
   }
@@ -2622,7 +2633,7 @@ function newGame() {
 }
 function guide() {
   const rows = Object.entries(TYPES).map(([t, r]) => coin(t, 0) + '<span><b>' + r.name + '</b>　' + r.short + '</span>').join('');
-  modal('遊び方', '<h3>相手の宝を奪う</h3><p>白と黒が交互に駒を操作します。敵の宝の魔力を0にした陣営の勝利です。</p><h3>ひと手の進め方</h3><ol><li>自陣営の駒を選ぶと、動けるマスに緑の点、攻撃できる敵に赤い枠が付きます。</li><li>行き先か敵を選んで1行動を使います。同じ駒を続けて動かせます。立体表示では地上と空中3段が重なり、選択中の段が色付きで表示されます。盤の下の段ボタンで移動先や攻撃対象の段を選んでください。「視点を回転」で反対側も確認できます。平面表示では盤上部の段メニューを使います。</li><li>行動を使い切ると相手の手番です。「手番を終える」で早めに交代できます。</li></ol><details open><summary>駒の役割</summary><div class="rulegrid">' + rows + '</div><p>宝は隣り合う味方を1枚伴い、自陣の3列内を動きます。護衛は宝が離れたマスに入ります。</p></details><details><summary>盤面と戦闘</summary><p>盤は9×9マスで、地上と空中3段がつながっています。縦・横・斜め・上下の隣接マスを1マスと数えます。移動は空きマスを通り、攻撃は射程内の敵にその場から届きます。</p><p>攻撃力は配分値に武器の倍率を掛けた値です。防御力を超えた分だけ敵の魔力が減り、0になるとその駒は盤を去ります。取った駒は再利用できません。</p></details><details><summary>このHTML版の対局設定</summary><p>初期設定は資料にある初対戦の配置を使った魔石1個の対局です。資料で数値が示されていない部分には、この版の取り決めを使っています。</p><ul><li>宝の魔力は1、防御力は0です。ほかの駒の魔力は6で、攻撃・防御・速さに合計7を配分します。</li><li>1手番の行動数は魔石の数＋2です。2個で文官、3個で補給、4個で弓、5個で槍を追加します。</li><li>文官は同じ段の隣に罠を1つ置けます。敵が踏むと魔力が2減り、罠は消えます。補給は隣の味方の魔力を3回復します。</li><li>宝が自陣を出る反則は、移動候補から除いています。宝を移動するときは護衛を選べます。</li></ul></details><details><summary>操作と保存</summary><p>盤にキーボードのフォーカスを合わせ、矢印キーでマスを移動し、Enterまたはスペースで選べます。Escで選択を解除します。対局は操作ごとにこのブラウザに保存されます。</p></details><div class="actions"><button class="solidbtn" id="return">対局に戻る</button></div>');
+  modal('遊び方', '<h3>相手の宝を奪う</h3><p>白と黒が交互に駒を操作します。敵の宝の魔力を0にした陣営の勝利です。</p><h3>ひと手の進め方</h3><ol><li>自陣営の駒を選ぶと、動けるマスに緑の点、攻撃できる敵に赤い枠が付きます。</li><li>行き先か敵を選んで1行動を使います。同じ駒を続けて動かせます。立体表示では地上と空中3段が重なり、選択中の段が色付きで表示されます。盤の下の段ボタンで移動先や攻撃対象の段を選んでください。右ドラッグ（タッチでは1本指）で視点を自由に回転し、ホイール（2本指のピンチ）で拡大・縮小できます。空中の駒は全段表示され、駒名と地上への補助線で位置を確認できます。空中の駒や移動候補を直接選ぶこともできます。「視点を回転」で90度ずつ回せます。平面表示では盤上部の段メニューを使います。</li><li>行動を使い切ると相手の手番です。「手番を終える」で早めに交代できます。</li></ol><details open><summary>駒の役割</summary><div class="rulegrid">' + rows + '</div><p>宝は隣り合う味方を1枚伴い、自陣の3列内を動きます。護衛は宝が離れたマスに入ります。</p></details><details><summary>盤面と戦闘</summary><p>盤は9×9マスで、地上と空中3段がつながっています。縦・横・斜め・上下の隣接マスを1マスと数えます。移動は空きマスを通り、攻撃は射程内の敵にその場から届きます。</p><p>攻撃力は配分値に武器の倍率を掛けた値です。防御力を超えた分だけ敵の魔力が減り、0になるとその駒は盤を去ります。取った駒は再利用できません。</p></details><details><summary>このHTML版の対局設定</summary><p>初期設定は資料にある初対戦の配置を使った魔石1個の対局です。資料で数値が示されていない部分には、この版の取り決めを使っています。</p><ul><li>宝の魔力は1、防御力は0です。ほかの駒の魔力は6で、攻撃・防御・速さに合計7を配分します。</li><li>1手番の行動数は魔石の数＋2です。2個で文官、3個で補給、4個で弓、5個で槍を追加します。</li><li>文官は同じ段の隣に罠を1つ置けます。敵が踏むと魔力が2減り、罠は消えます。補給は隣の味方の魔力を3回復します。</li><li>宝が自陣を出る反則は、移動候補から除いています。宝を移動するときは護衛を選べます。</li></ul></details><details><summary>操作と保存</summary><p>盤にキーボードのフォーカスを合わせ、矢印キーでマスを移動し、Enterまたはスペースで選べます。Escで選択を解除します。対局は操作ごとにこのブラウザに保存されます。</p></details><div class="actions"><button class="solidbtn" id="return">対局に戻る</button></div>');
   $('return').onclick = closeDialog;
 }
 function pickCell(i) {
@@ -2735,6 +2746,7 @@ $('endturn').onclick = () => {
 $('newgame').onclick = newGame;
 document.querySelectorAll('[data-guide]').forEach(b => b.onclick = guide);
 $('room').onclick = () => {
+  if (spatial && threeBoard) { threeBoard.focus(); return; }
   const tile = spatial ? $('world').querySelector('.iso-tile[data-i="' + cursor + '"]') : $('board').children[cursor];
   tile.focus();
 };
@@ -2758,6 +2770,16 @@ initDecor();
 audioUI();
 render();
 queueCpu();
+// The flat board and SVG remain available when WebGL cannot be initialized.
+import('./three-board.mjs').then(({ createBoard }) => {
+  threeBoard = createBoard(document.querySelector('.theater'), {
+    pick(x, y, z) { if (effect) return; view = z; pickCell(y * 9 + x); },
+    level: showLevel,
+    escape() { clearPick(); render(); }
+  });
+  document.querySelector('.theater').classList.add('webgl-ready');
+  render();
+}).catch(error => { console.warn('3D renderer unavailable; using SVG board.', error); });
 </script>
 </body>
 </html>

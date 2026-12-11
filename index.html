@@ -1748,7 +1748,8 @@ function escorts(g, p) {
   return g.pieces.filter(q => q.side === p.side && q.id !== p.id && distance(p, q) === 1);
 }
 function power(g, p, target) {
-  return Math.max(0, stats(g, p).atk * TYPES[p.t].mult - (target.t === 'treasure' ? 0 : stats(g, target).def));
+  if (target.t === 'treasure') return 0;
+  return Math.max(0, stats(g, p).atk * TYPES[p.t].mult - stats(g, target).def);
 }
 function neighbors(p, visit) {
   for (let z = Math.max(0, p.z - 1); z <= Math.min(3, p.z + 1); z++) for (let y = Math.max(0, p.y - 1); y <= Math.min(8, p.y + 1); y++) for (let x = Math.max(0, p.x - 1); x <= Math.min(8, p.x + 1); x++) if (distance(p, { x, y, z }) === 1) visit(x, y, z);
@@ -1823,6 +1824,7 @@ function victoryText(g) {
   return g.pieces.some(p => p.side === 1 - g.winner && p.t === 'treasure') ? '相手の駒を宝だけにしました。' : '相手の宝を奪いました。';
 }
 function damage(g, q, amount) {
+  if (q.t === 'treasure') return;
   q.hp = Math.max(0, q.hp - amount);
   if (q.hp === 0) {
     g.pieces = g.pieces.filter(p => p.id !== q.id);
@@ -1830,6 +1832,7 @@ function damage(g, q, amount) {
   }
 }
 function triggerTrap(g, p) {
+  if (p.t === 'treasure') return '';
   const i = g.traps.findIndex(t => t.side !== p.side && t.x === p.x && t.y === p.y && t.z === p.z);
   if (i < 0) return '';
   g.traps.splice(i, 1);
@@ -2541,6 +2544,10 @@ function renderInfo(p) {
   const t = TYPES[p.t],
     s = stats(game, p),
     treasure = p.t === 'treasure';
+  if (treasure) {
+    $('info').innerHTML = '<div class="piece-detail"><div class="detailtitle">' + coin(p.t, p.side) + '<div><small>' + SIDES[p.side] + '陣営 ・ ' + square(p) + '</small><h3>宝</h3></div></div><p class="detailtext" style="margin-top:16px">通常攻撃や罠では破壊されません。自陣内の移動には、隣接する味方の護衛が1枚必要です。</p></div>';
+    return;
+  }
   const v = treasure ? [0, 0, 1] : [s.atk * t.mult, s.def, s.speed];
   const desc = treasure ? escorts(game, p).length ? '隣の味方が護衛し、自陣内を1マス移動できます。' : '隣のマスに味方の護衛が必要です。' : t.range ? '射程' + t.range + 'マス。横の差＋縦の差＋段差で計算します。' : p.t === 'clerk' ? '隣の空きマスに罠を置けます。' : '隣接する味方の魔力を3回復できます。';
   $('info').innerHTML = '<div class="piece-detail"><div class="detailtitle">' + coin(p.t, p.side) + '<div><small>' + SIDES[p.side] + '陣営 ・ ' + square(p) + '</small><h3>' + t.name + '</h3></div></div><div class="manaline">魔力 <b>' + p.hp + ' / ' + p.max + '</b><div class="bar"><i style="width:' + p.hp / p.max * 100 + '%"></i></div></div><div class="stats">' + ['攻撃力', '防御力', '速さ'].map((label, i) => '<span>' + label + '<b>' + v[i] + '</b></span>').join('') + '</div><p class="detailtext">' + desc + '</p>' + (p.t === 'clerk' && game.phase === 'play' && p.side === game.turn && !isCpu() && game.winner === null ? '<button class="plainbtn" id="trapbtn">' + (trapMode ? '移動に戻る' : '罠を設置する') + '</button>' : '') + '</div>';
@@ -2665,7 +2672,7 @@ function newGame() {
 }
 function guide() {
   const rows = Object.entries(TYPES).map(([t, r]) => coin(t, 0) + '<span><b>' + r.name + '</b>　' + r.short + '</span>').join('');
-  modal('遊び方', '<h3>勝利条件</h3><p>白と黒が交互に駒を操作します。敵の宝の魔力を0にするか、敵の宝以外の駒をすべて取り、宝だけにすると勝利です。</p><h3>ひと手の進め方</h3><ol><li>自陣営の駒を選ぶと、動けるマスに緑の点、攻撃できる敵に赤い枠が付きます。</li><li>行き先か敵を選んで1行動を使います。同じ駒を続けて動かせます。立体表示では地上と空中3段が重なり、選択中の段が色付きで表示されます。盤の下の段ボタンで移動先や攻撃対象の段を選んでください。右ドラッグ（タッチでは1本指）で視点を自由に回転し、ホイール（2本指のピンチ）で拡大・縮小できます。空中の駒は全段表示され、駒名と地上への補助線で位置を確認できます。空中の駒や移動候補を直接選ぶこともできます。「視点を回転」で90度ずつ回せます。平面表示では盤上部の段メニューを使います。</li><li>行動を使い切ると相手の手番です。「手番を終える」で早めに交代できます。</li></ol><details open><summary>駒の役割</summary><div class="rulegrid">' + rows + '</div><p>宝は隣り合う味方を1枚伴い、自陣の3列内を動きます。護衛は宝が離れたマスに入ります。</p></details><details><summary>盤面と戦闘</summary><p>盤は9×9マスで、地上と空中3段がつながっています。縦・横・上下への移動をそれぞれ1マスと数えます。距離は「横の差＋縦の差＋段差」です。同じ段の斜め隣は縦1＋横1で距離2となります。射程も同じ数え方です。移動は空きマスを通り、攻撃は射程内の敵にその場から届きます。</p><p>攻撃力は配分値に武器の倍率を掛けた値です。防御力を超えた分だけ敵の魔力が減り、0になるとその駒は盤を去ります。取った駒は再利用できません。</p></details><details><summary>このHTML版の対局設定</summary><p>初期設定は資料にある初対戦の配置を使った魔石1個の対局です。資料で数値が示されていない部分には、この版の取り決めを使っています。</p><ul><li>宝の魔力は1、防御力は0です。ほかの駒の魔力は6で、攻撃・防御・速さに合計7を配分します。</li><li>1手番の行動数は魔石の数＋2です。2個で文官、3個で補給、4個で弓、5個で槍を追加します。</li><li>文官は同じ段の隣に罠を1つ置けます。敵が踏むと魔力が2減り、罠は消えます。補給は隣の味方の魔力を3回復します。</li><li>宝が自陣を出る反則は、移動候補から除いています。宝を移動するときは護衛を選べます。</li></ul></details><details><summary>操作と保存</summary><p>盤にキーボードのフォーカスを合わせ、矢印キーでマスを移動し、Enterまたはスペースで選べます。Escで選択を解除します。対局は操作ごとにこのブラウザに保存されます。</p></details><div class="actions"><button class="solidbtn" id="return">対局に戻る</button></div>');
+  modal('遊び方', '<h3>勝利条件</h3><p>白と黒が交互に駒を操作します。相手の宝を取るか、相手の宝以外の駒をすべて取り、宝だけにすると勝利です。宝は通常攻撃や罠では破壊されません。</p><h3>ひと手の進め方</h3><ol><li>自陣営の駒を選ぶと、動けるマスに緑の点、攻撃できる敵に赤い枠が付きます。</li><li>行き先か敵を選んで1行動を使います。同じ駒を続けて動かせます。立体表示では地上と空中3段が重なり、選択中の段が色付きで表示されます。盤の下の段ボタンで移動先や攻撃対象の段を選んでください。右ドラッグ（タッチでは1本指）で視点を自由に回転し、ホイール（2本指のピンチ）で拡大・縮小できます。空中の駒は全段表示され、駒名と地上への補助線で位置を確認できます。空中の駒や移動候補を直接選ぶこともできます。「視点を回転」で90度ずつ回せます。平面表示では盤上部の段メニューを使います。</li><li>行動を使い切ると相手の手番です。「手番を終える」で早めに交代できます。</li></ol><details open><summary>駒の役割</summary><div class="rulegrid">' + rows + '</div><p>宝は隣り合う味方を1枚伴い、自陣の3列内を動きます。護衛は宝が離れたマスに入ります。</p></details><details><summary>盤面と戦闘</summary><p>盤は9×9マスで、地上と空中3段がつながっています。縦・横・上下への移動をそれぞれ1マスと数えます。距離は「横の差＋縦の差＋段差」です。同じ段の斜め隣は縦1＋横1で距離2となります。射程も同じ数え方です。移動は空きマスを通り、攻撃は射程内の敵にその場から届きます。</p><p>攻撃力は配分値に武器の倍率を掛けた値です。防御力を超えた分だけ敵の魔力が減り、0になるとその駒は盤を去ります。取った駒は再利用できません。</p></details><details><summary>このHTML版の対局設定</summary><p>初期設定は資料にある初対戦の配置を使った魔石1個の対局です。資料で数値が示されていない部分には、この版の取り決めを使っています。</p><ul><li>宝には破壊用の魔力・防御力を設定しません。ほかの駒の魔力は6で、攻撃・防御・速さに合計7を配分します。</li><li>1手番の行動数は魔石の数＋2です。2個で文官、3個で補給、4個で弓、5個で槍を追加します。</li><li>文官は同じ段の隣に罠を1つ置けます。敵が踏むと魔力が2減り、罠は消えます。補給は隣の味方の魔力を3回復します。</li><li>宝が自陣を出る反則は、移動候補から除いています。宝を移動するときは護衛を選べます。</li></ul></details><details><summary>操作と保存</summary><p>盤にキーボードのフォーカスを合わせ、矢印キーでマスを移動し、Enterまたはスペースで選べます。Escで選択を解除します。対局は操作ごとにこのブラウザに保存されます。</p></details><div class="actions"><button class="solidbtn" id="return">対局に戻る</button></div>');
   $('return').onclick = closeDialog;
 }
 function pickCell(i) {

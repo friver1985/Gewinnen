@@ -80,10 +80,37 @@ test('moving consumes actions and the last action changes turns', () => {
   assert.equal(g.turnNo, 2);
   assert.equal(g.left, 3);
 });
-test('capturing a treasure ends the game', () => {
+test('treasure cannot be destroyed by damage', () => {
   const g = makeGame({ ...defaults });
-  damage(g, g.pieces.find(p => p.side === 1 && p.t === 'treasure'), 1);
-  assert.equal(g.winner, 0);
+  const treasure = g.pieces.find(p => p.side === 1 && p.t === 'treasure');
+  damage(g, treasure, 100);
+  assert.ok(g.pieces.includes(treasure));
+  assert.equal(treasure.hp, treasure.max);
+  assert.equal(g.winner, null);
+});
+
+test('treasure is not a normal attack target for sword, lance or bow', () => {
+  for (const type of ['sword', 'lance', 'bow']) {
+    const g = makeGame({ ...defaults });
+    const attacker = g.pieces.find(p => p.side === 0 && p.t === type);
+    const treasure = g.pieces.find(p => p.side === 1 && p.t === 'treasure');
+    Object.assign(attacker, { x: 4, y: 1, z: 0 });
+    assert.ok(!legal(g, attacker).some(a => a.kind === 'attack' && a.target === treasure.id));
+  }
+});
+
+test('a treasure moving over a trap is not destroyed and its escort still follows', () => {
+  const g = makeGame({ ...defaults });
+  const treasure = g.pieces.find(p => p.side === 0 && p.t === 'treasure');
+  const move = legal(g, treasure).find(a => a.kind === 'move');
+  const escort = context.engine.escorts(g, treasure)[0];
+  const old = { x: treasure.x, y: treasure.y, z: treasure.z };
+  g.traps = [{ x: move.x, y: move.y, z: move.z, side: 1 }];
+  apply(g, move, escort.id);
+  assert.ok(g.pieces.includes(treasure));
+  assert.equal(treasure.hp, treasure.max);
+  assert.equal(g.winner, null);
+  assert.deepEqual({ x: escort.x, y: escort.y, z: escort.z }, old);
 });
 
 test('defeating the last non-treasure piece wins without capturing the treasure', () => {

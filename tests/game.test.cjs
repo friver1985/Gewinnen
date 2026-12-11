@@ -119,6 +119,85 @@ test('the game continues while another non-treasure piece survives', () => {
   damage(g, p, 6);
   assert.equal(g.winner, null);
 });
+
+function trapCorridor(hp = 6) {
+  const g = makeGame({ ...defaults, builds: ['swift', 'balanced'] });
+  const p = g.pieces.find(p => p.side === 0 && p.t === 'sword');
+  Object.assign(p, { x: 4, y: 4, z: 0, hp });
+  const blocks = [[3,4,0],[4,3,0],[4,5,0],[4,4,1]].map(([x,y,z],i) => ({ id: 'block' + i, t: 'sword', side: 0, x,y,z,hp:6,max:6 }));
+  g.pieces = [p, ...g.pieces.filter(q => q.t === 'treasure'), ...blocks];
+  g.traps = [{ x: 5, y: 4, z: 0, side: 1 }];
+  const move = legal(g, p).find(a => a.kind === 'move' && a.x === 6 && a.y === 4 && a.z === 0);
+  assert.ok(move);
+  return { g, p, move };
+}
+
+test('a speed-two move triggers a trap in the middle of its route', () => {
+  const { g, p, move } = trapCorridor();
+  apply(g, move);
+  assert.equal(p.hp, 4);
+  assert.equal(p.x, 6);
+  assert.equal(g.traps.length, 0);
+  assert.equal(g.left, 2);
+  assert.match(g.events[0].message, /F5で.*罠/);
+});
+
+test('a fatal intermediate trap stops movement and leaves destination traps untouched', () => {
+  const { g, p, move } = trapCorridor(2);
+  g.traps.push({ x: 6, y: 4, z: 0, side: 1 });
+  const result = apply(g, move);
+  assert.equal(p.x, 5);
+  assert.equal(p.hp, 0);
+  assert.ok(!g.pieces.some(q => q.id === p.id));
+  assert.equal(g.traps.length, 1);
+  assert.equal(g.traps[0].x, 6);
+  assert.equal(result.to.x, 5);
+  assert.equal(g.last.to.x, 5);
+  assert.equal(result.path.length, 1);
+});
+
+test('each enemy trap along the route triggers once', () => {
+  const { g, p, move } = trapCorridor();
+  g.traps.push({ x: 6, y: 4, z: 0, side: 1 });
+  apply(g, move);
+  assert.equal(p.hp, 2);
+  assert.equal(g.traps.length, 0);
+});
+
+test('friendly traps along the route are left intact', () => {
+  const { g, p, move } = trapCorridor();
+  g.traps[0].side = 0;
+  apply(g, move);
+  assert.equal(p.hp, 6);
+  assert.equal(g.traps.length, 1);
+});
+
+test('traps outside the chosen route do not trigger', () => {
+  const { g, p, move } = trapCorridor();
+  g.traps[0].z = 1;
+  apply(g, move);
+  assert.equal(p.hp, 6);
+  assert.equal(g.traps.length, 1);
+});
+
+test('fatal intermediate trap on the last ordinary piece ends the game immediately', () => {
+  const { g, p, move } = trapCorridor(2);
+  for (const q of g.pieces) if (q.id.startsWith('block')) q.side = 1;
+  g.left = 1;
+  apply(g, move);
+  assert.equal(g.winner, 1);
+  assert.equal(g.turnNo, 1);
+  assert.equal(g.last.to.x, 5);
+  assert.match(g.events[0].message, /宝だけ/);
+});
+
+test('a move without stored route data still resolves intermediate traps', () => {
+  const { g, p, move } = trapCorridor();
+  const { path, ...destination } = move;
+  apply(g, destination);
+  assert.equal(p.hp, 4);
+  assert.equal(g.traps.length, 0);
+});
 test('treasure moves stay in camp and require an escort', () => {
   const g = makeGame({ ...defaults });
   const treasure = g.pieces.find(p => p.side === 0 && p.t === 'treasure');

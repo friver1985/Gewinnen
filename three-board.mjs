@@ -186,6 +186,13 @@ export function createBoard(host, callbacks) {
         line.computeLineDistances(); markers.add(line);
       }
     }
+    for (const mover of effect?.movers || []) {
+      if (models.has(mover.before.id)) continue;
+      const fallen = figure(mover.before);
+      fallen.userData.fallen = true;
+      fallen.position.copy(position(mover.before));
+      effects.add(fallen); models.set(mover.before.id, fallen);
+    }
     for (const a of choices) {
       const color = a.kind === 'attack' ? 0xff826c : a.kind === 'heal' ? 0x8ef2b8 : 0x63e5c2;
       const tile = new THREE.Mesh(new THREE.PlaneGeometry(.90, .90), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
@@ -264,7 +271,14 @@ export function createBoard(host, callbacks) {
       const t = Math.min(1, (now - animationStart) / 600), eased = t * t * (3 - 2 * t);
       for (const mover of animation.movers) {
         const group = models.get(mover.before.id);
-        if (group) { group.position.lerpVectors(position(mover.before), position(mover.to), eased); group.position.y += Math.sin(t * Math.PI) * .35; }
+        if (group) {
+          const route = [mover.before, ...(mover.path || [mover.to])];
+          const progress = eased * (route.length - 1);
+          const step = Math.min(route.length - 2, Math.floor(progress));
+          group.position.lerpVectors(position(route[step]), position(route[step + 1]), progress - step);
+          group.position.y += Math.sin(t * Math.PI) * .35;
+          if (group.userData.fallen) group.scale.setScalar(Math.max(.001, 1 - Math.max(0, t - .7) / .3));
+        }
       }
       const bolt = effects.getObjectByName('bolt'), flash = effects.getObjectByName('flash'), victim = effects.getObjectByName('victim');
       if (bolt) {

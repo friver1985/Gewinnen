@@ -1772,24 +1772,22 @@ function legal(g, p, placeTrap = false) {
     guards = guard ? escorts(g, p) : [];
   if (!guard || guards.length) {
     const seen = new Set([posKey(p.x, p.y, p.z)]);
-    let front = [p];
+    let front = [{ ...p, path: [] }];
     for (let step = 0; step < (guard ? 1 : stats(g, p).speed); step++) {
       const next = [];
       for (const point of front) neighbors(point, (x, y, z) => {
         const k = posKey(x, y, z);
         if (seen.has(k) || occupied.has(k) || guard && !inCamp(p.side, y)) return;
         seen.add(k);
-        next.push({
-          x,
-          y,
-          z
-        });
+        const path = [...point.path, { x, y, z }];
+        next.push({ x, y, z, path });
         actions.push({
           kind: 'move',
           id: p.id,
           x,
           y,
-          z
+          z,
+          path
         });
       });
       front = next;
@@ -1857,11 +1855,22 @@ function apply(g, a, escortId) {
       z: a.z
     };
   let msg = SIDES[p.side] + '・' + TYPES[p.t].name + ' ';
+  const travelled = [];
   if (a.kind === 'move') {
     const escort = p.t === 'treasure' ? escorts(g, p).find(v => v.id === escortId) || escorts(g, p)[0] : null;
+    const path = a.path || legal(g, p).find(v => v.kind === 'move' && v.x === a.x && v.y === a.y && v.z === a.z)?.path;
+    if (!path) throw new Error('移動経路がありません。');
     if (escort) Object.assign(escort, old);
-    Object.assign(p, moved);
-    msg += square(old) + ' → ' + square(p) + (escort ? '（' + TYPES[escort.t].name + 'が護衛）' : '') + triggerTrap(g, p);
+    let traps = '';
+    for (const step of path) {
+      Object.assign(p, step);
+      travelled.push({ ...step });
+      const hit = triggerTrap(g, p);
+      if (hit) traps += ' ' + square(p) + 'で' + hit;
+      if (p.hp === 0 || g.winner !== null) break;
+    }
+    Object.assign(moved, { x: p.x, y: p.y, z: p.z });
+    msg += square(old) + ' → ' + square(p) + (escort ? '（' + TYPES[escort.t].name + 'が護衛）' : '') + traps;
     if (escort) msg += triggerTrap(g, escort);
   } else if (a.kind === 'attack') {
     const amount = power(g, p, q);
@@ -1883,11 +1892,13 @@ function apply(g, a, escortId) {
   };
   g.left--;
   record(g, msg);
+  const result = { to: moved, path: travelled };
   if (g.winner !== null) {
     record(g, SIDES[g.winner] + '陣営の勝利。' + victoryText(g));
-    return;
+    return result;
   }
   if (!g.left) advance(g);
+  return result;
 }
 function clearPick() {
   selected = null;
@@ -2302,6 +2313,7 @@ function paintAction(e) {
     el: fxPart(root, 'fx-' + m.before.id, effectFigure(m.before)),
     from: effectPoint(m.before),
     to: effectPoint(m.to),
+    route: [m.before, ...(m.path || [m.to])].map(effectPoint),
     lost: !pieceBy(m.before.id)
   })) : [];
   const attacker = moving ? null : fxPart(root, 'fx-source', effectFigure(actor));
@@ -2325,7 +2337,8 @@ function paintAction(e) {
     }
     trail.setAttribute('opacity', moving ? .55 : 1 - .55 * impact);
     for (const item of animated) {
-      const pos = mixPoint(item.from, item.to, progress);
+      const step = Math.min(item.route.length - 2, Math.floor(progress * (item.route.length - 1)));
+      const pos = mixPoint(item.route[step], item.route[step + 1], progress * (item.route.length - 1) - step);
       pos.y -= reduced ? 0 : 8 * Math.sin(progress * Math.PI);
       position(item.el, pos, item.lost ? 1 - impact : 1);
     }
@@ -2389,9 +2402,14 @@ function completeEffect(e) {
 function commit(a, guard) {
   if (effect) return;
   const scene = captureAction(a, guard);
-  apply(game, a, guard);
+  const result = apply(game, a, guard);
+  if (a.kind === 'move') {
+    scene.action = { ...a, ...result.to };
+    scene.movers[0].to = result.to;
+    scene.movers[0].path = result.path;
+  }
   clearPick();
-  view = a.z;
+  view = result.to.z;
   effect = scene;
   save();
   if (a.kind !== 'attack') chime(game.turn !== scene.actor.side ? 'turn' : 'move');
@@ -2785,7 +2803,7 @@ audioUI();
 render();
 queueCpu();
 // The flat board and SVG remain available when WebGL cannot be initialized.
-import('./three-board.mjs?v=20261211-picking').then(({ createBoard }) => {
+import('./three-board.mjs?v=20261211-traproute').then(({ createBoard }) => {
   threeBoard = createBoard(document.querySelector('.theater'), {
     pick(x, y, z) { if (effect) return; view = z; pickCell(y * 9 + x); },
     level: showLevel,

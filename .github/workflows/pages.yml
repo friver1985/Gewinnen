@@ -25,7 +25,7 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-      - run: mkdir -p _site && cp index.html three-board.mjs board-picking.mjs _site/ && cp -r vendor _site/
+      - run: mkdir -p _site && cp index.html ui.css three-board.mjs board-picking.mjs _site/ && cp -r vendor _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

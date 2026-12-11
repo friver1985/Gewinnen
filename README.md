@@ -26,6 +26,8 @@ GitHubの **Settings → Pages → Build and deployment → Source** を **GitHu
 
 ## 検証
 
+UIはAppleの[Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)の情報階層・タイポグラフィ・操作の一貫性を参考にしています。紺・金・羊皮紙色と明朝体の見出しでファンタジーの雰囲気を維持し、操作部は読みやすいシステムフォントと44px以上の押下領域を基本としています。画面幅・文字の拡大・コントラストと動きの設定に対応するスタイルは`ui.css`にまとめています。
+
 ローカルで3D表示を使う場合は `python -m http.server 8765` などでHTTPサーバーを起動し、`http://localhost:8765` を開きます。HTMLを直接開いた場合やWebGL非対応環境ではSVG表示を使用します。
 
 Node.js 20以降で `node --test tests/game.test.cjs` を実行します。

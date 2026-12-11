@@ -1,11 +1,11 @@
 # 開発ポスト用動画
 
-最新版は`gewinnen-play-demo-portrait.mp4`：16.5秒、1080×1920（9:16）、30fps、H.264／yuv420p、音声なし。X投稿への添付用です。盤面映像のみで、説明欄・字幕・駒名・最後の案内カットはありません。
+開発ポストに添付する縦長動画は `gewinnen-play-demo-portrait.mp4` です。12.2秒、1080×1920、30fpsの無音H.264動画です。
 
 `gewinnen-play-demo.mp4`は旧横長版です。
 
-実際のゲーム処理とThree.js描画コードから、画面操作を使わずヘッドレスChromeで生成しています。上昇・回転の後、宝の取得を見せる別の局面へ切り替わります。後半の局面も初期配置から合法な操作で準備していますが、準備中の黒は手番をパスしているため、対局全編の録画ではなく操作デモです。
+白黒の駒を初期配置から34回動かして準備した、中盤の局面から始まります。白の剣が0.24秒で上昇し、1.12秒で空中の敵を攻撃します。カメラが回り込み、黒の弓が反撃したあと、白の護衛が黒の宝をE1からE4まで運びます。10秒から同じ盤面上に「WIN」が現れます。手順と手番終了のタイミングは撮影用に指定しています。
 
-`recording/verification-portrait.json`に最新版の移動内容と最終勝利判定を保存しています。描画用ページは`recording/promo.html`・`recording/promo.mjs`、生成処理は`../scripts/render-promo.cjs`です。駒名を隠す処理は動画生成時だけに適用し、公開ゲーム本体には変更を加えていません。
+ヘッドレスChromeでゲーム本体のルール、Three.jsの盤、攻撃と勝利の描画を使用しています。撮影時は駒名を隠し、カメラが行動する駒を追います。`recording/verification-portrait.json` に各操作の時刻、護衛、最終勝利判定を保存しています。カメラと手順は `recording/promo.mjs` で調整できます。
 
 再生成にはWindows版Chrome、Playwright Core 1.56.1、FFmpegが必要です。Playwright Coreは`.video-tools/pw/package`、FFmpegの実行ファイルパスは環境変数`PROMO_FFMPEG`で指定します。ルートで`node scripts/render-promo.cjs`を実行します。

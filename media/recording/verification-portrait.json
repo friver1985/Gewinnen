@@ -1,15 +1,14 @@
 {
-  "frames": 495,
+  "frames": 366,
   "fps": 30,
-  "durationSeconds": 16.5,
+  "durationSeconds": 12.2,
   "probe": {
-    "preparedActions": 14,
-    "legallyPrepared": true,
-    "blackPassesDuringPreparation": true,
+    "preparedActions": 34,
     "size": [
       1080,
       1920
-    ]
+    ],
+    "continuousPosition": true
   },
   "final": {
     "winner": 0,
@@ -23,120 +22,128 @@
       "hp": 1,
       "max": 1
     },
+    "victoryAt": 10000,
     "snapshots": [
       {
-        "time": 1700,
-        "action": {
-          "kind": "move",
-          "id": "0-0",
-          "x": 1,
-          "y": 6,
-          "z": 1,
-          "path": [
-            {
-              "x": 1,
-              "y": 6,
-              "z": 1
-            }
-          ]
-        },
-        "actual": {
-          "x": 1,
-          "y": 6,
+        "time": 240,
+        "controller": 0,
+        "actor": "0-0",
+        "from": [
+          4,
+          3,
+          0
+        ],
+        "kind": "move",
+        "to": {
+          "x": 4,
+          "y": 3,
           "z": 1
         },
         "winner": null
       },
       {
-        "time": 3500,
-        "action": {
-          "kind": "move",
-          "id": "0-0",
-          "x": 1,
-          "y": 6,
-          "z": 2,
-          "path": [
-            {
-              "x": 1,
-              "y": 6,
-              "z": 2
-            }
-          ]
-        },
-        "actual": {
-          "x": 1,
-          "y": 6,
-          "z": 2
-        },
-        "winner": null
-      },
-      {
-        "time": 11000,
-        "action": {
-          "kind": "move",
-          "id": "1-12",
-          "x": 4,
-          "y": 1,
-          "z": 0,
-          "path": [
-            {
-              "x": 4,
-              "y": 1,
-              "z": 0
-            }
-          ]
-        },
-        "actual": {
-          "x": 4,
-          "y": 1,
-          "z": 0
-        },
-        "winner": null
-      },
-      {
-        "time": 12700,
-        "action": {
-          "kind": "move",
-          "id": "1-12",
+        "time": 1120,
+        "controller": 0,
+        "actor": "0-0",
+        "from": [
+          4,
+          3,
+          1
+        ],
+        "kind": "attack",
+        "to": {
           "x": 4,
           "y": 2,
-          "z": 0,
-          "path": [
-            {
-              "x": 4,
-              "y": 2,
-              "z": 0
-            }
-          ]
+          "z": 1
         },
-        "actual": {
-          "x": 4,
-          "y": 2,
+        "winner": null
+      },
+      {
+        "time": 3850,
+        "controller": 0,
+        "actor": "0-5",
+        "from": [
+          3,
+          1,
+          0
+        ],
+        "kind": "move",
+        "to": {
+          "x": 3,
+          "y": 0,
           "z": 0
         },
         "winner": null
       },
       {
-        "time": 14500,
-        "action": {
-          "kind": "move",
-          "id": "1-12",
-          "x": 4,
-          "y": 3,
-          "z": 0,
-          "path": [
-            {
-              "x": 4,
-              "y": 3,
-              "z": 0
-            }
-          ]
+        "time": 4950,
+        "controller": 1,
+        "actor": "1-13",
+        "from": [
+          5,
+          0,
+          0
+        ],
+        "kind": "attack",
+        "to": {
+          "x": 3,
+          "y": 0,
+          "z": 0
         },
-        "actual": {
+        "winner": null
+      },
+      {
+        "time": 6900,
+        "controller": 0,
+        "actor": "1-12",
+        "from": [
+          4,
+          0,
+          0
+        ],
+        "kind": "move",
+        "to": {
+          "x": 4,
+          "y": 1,
+          "z": 0
+        },
+        "escort": "0-5",
+        "winner": null
+      },
+      {
+        "time": 8050,
+        "controller": 0,
+        "actor": "1-12",
+        "from": [
+          4,
+          1,
+          0
+        ],
+        "kind": "move",
+        "to": {
+          "x": 4,
+          "y": 2,
+          "z": 0
+        },
+        "escort": "0-5",
+        "winner": null
+      },
+      {
+        "time": 9200,
+        "controller": 0,
+        "actor": "1-12",
+        "from": [
+          4,
+          2,
+          0
+        ],
+        "kind": "move",
+        "to": {
           "x": 4,
           "y": 3,
           "z": 0
         },
+        "escort": "0-5",
         "winner": 0
       }
     ]

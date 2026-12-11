@@ -1,13 +1,14 @@
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { resolveBoardPick } from './board-picking.mjs?v=2';
+import { drawStrike } from './board-effects.mjs';
 
 const names = { treasure: '宝', sword: '剣', lance: '槍', bow: '弓', clerk: '文官', supply: '補給' };
 const height = 1.85;
 const position = p => new THREE.Vector3(p.x - 4, p.z * height, p.y - 4);
 
-export function createBoard(host, callbacks) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+export function createBoard(host, callbacks, { recording = false, clock = () => performance.now() } = {}) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: recording });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x182938, 1);
   renderer.shadowMap.enabled = true;
@@ -19,6 +20,11 @@ export function createBoard(host, callbacks) {
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', 'ゲヴィネン立体盤。右ドラッグで回転、ホイールでズーム。矢印キーでマスを選びEnterで決定、PageUp・PageDownで段を変更。');
   container.append(canvas);
+  const overlay = document.createElement('canvas');
+  overlay.className = 'strike-overlay'; overlay.setAttribute('aria-hidden', 'true');
+  container.append(overlay);
+  const ink = overlay.getContext('2d');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   host.prepend(container);
   const hint = document.createElement('div');
   hint.className = 'camera-hint';
@@ -33,7 +39,7 @@ export function createBoard(host, callbacks) {
   controls.target.set(0, 2, 0);
   controls.enableDamping = true;
   controls.enablePan = false;
-  controls.minDistance = 10;
+  controls.minDistance = recording ? 3 : 10;
   controls.maxDistance = 33;
   controls.minPolarAngle = .15;
   controls.maxPolarAngle = Math.PI * .49;
@@ -110,6 +116,7 @@ export function createBoard(host, callbacks) {
     }
     // Labels remain visible through other pieces and grids, including airborne pieces.
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures.get(key), depthTest: false, depthWrite: false }));
+    sprite.visible = !recording;
     sprite.scale.set(.76, .285, 1); sprite.renderOrder = 20;
     return sprite;
   }
@@ -125,10 +132,16 @@ export function createBoard(host, callbacks) {
     mesh(cylinder(.33, .39, .13), gold, group, 0, .12);
     mesh(cylinder(.27, .32, .13), body, group, 0, .23);
     if (p.t === 'treasure') {
-      mesh(cylinder(.20, .24, .48), gold, group, 0, .54);
-      mesh(new THREE.OctahedronGeometry(.25), new THREE.MeshStandardMaterial({ color: p.side ? 0x71ceff : 0xffc866, emissive: p.side ? 0x164f79 : 0x704410, emissiveIntensity: .65, metalness: .4, roughness: .2 }), group, 0, .58);
-      mesh(cylinder(.30, .16, .12), body, group, 0, .83);
-      mesh(new THREE.ConeGeometry(.24, .25, 12), gold, group, 0, .99);
+      mesh(cylinder(.24, .15, .13), gold, group, 0, .36);
+      const jewel = mesh(new THREE.OctahedronGeometry(.32), new THREE.MeshStandardMaterial({
+        color: p.side ? 0x149cde : 0xf19a26, emissive: p.side ? 0x034366 : 0x694317,
+        emissiveIntensity: .7, metalness: .20, roughness: .21, flatShading: true
+      }), group, 0, .74);
+      jewel.scale.y = 1.43; jewel.rotation.y = Math.PI / 8;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 2;
+        mesh(new THREE.ConeGeometry(.054, .32, 4), gold, group, Math.cos(a) * .22, .49, Math.sin(a) * .22);
+      }
     } else {
       mesh(new THREE.ConeGeometry(.25, .48, 12), body, group, 0, .48);
       mesh(new THREE.SphereGeometry(.125, 16, 12), steel, group, 0, .80);
@@ -167,6 +180,7 @@ export function createBoard(host, callbacks) {
     }
   }
   let state, activeLevel = 0, picked = null, activeChoices = [], animation = null, animationStart = 0;
+  let strikeVisible = false;
   function update(game, choices, selected, level, effect) {
     state = game; activeLevel = level; picked = selected;
     activeChoices = choices;
@@ -202,20 +216,30 @@ export function createBoard(host, callbacks) {
       ring.renderOrder = 12; ring.userData.cell = a; markers.add(ring);
     }
     const p = game.pieces.find(p => p.id === selected);
+    const treasure = effect?.actor?.t === 'treasure' ? effect.actor : p?.t === 'treasure' ? p : null;
+    if (treasure && treasure.side !== (effect?.controller ?? game.turn)) {
+      const boundary = mesh(new THREE.PlaneGeometry(9, .055), new THREE.MeshBasicMaterial({ color: 0xffcb70, side: THREE.DoubleSide }), markers, 0, .055, treasure.side ? -1.5 : 1.5);
+      boundary.rotation.x = -Math.PI / 2;
+      const glow = mesh(new THREE.TorusGeometry(.45, .032, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffde85 }), models.get(treasure.id), 0, .16);
+      glow.rotation.x = Math.PI / 2;
+    }
     if (p) {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(.44, .05, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffeea0, depthTest: false }));
       ring.rotation.x = Math.PI / 2; ring.position.copy(position(p)); ring.position.y += .10; ring.renderOrder = 13; markers.add(ring);
     }
-    if (effect !== animation) { animation = effect; animationStart = performance.now(); }
-    if (effect && effect.action.kind !== 'move') {
-      const color = effect.action.kind === 'attack' ? 0xffb15a : 0x86ffbe;
+    if (effect !== animation) { animation = effect; animationStart = clock(); }
+    if (effect?.action.kind === 'attack' && effect.victim && !models.has(effect.victim.id)) {
+      const victim = figure(effect.victim);
+      victim.userData.fallen = true;
+      victim.position.copy(position(effect.victim));
+      effects.add(victim); models.set(effect.victim.id, victim);
+    }
+    if (effect && ['heal', 'trap'].includes(effect.action.kind)) {
+      const color = 0x86ffbe;
       const bolt = mesh(new THREE.SphereGeometry(.12, 12, 8), new THREE.MeshBasicMaterial({ color, depthTest: false }), effects);
       bolt.name = 'bolt'; bolt.renderOrder = 25;
       const flash = mesh(new THREE.TorusGeometry(.4, .06, 8, 32), new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false }), effects);
       flash.name = 'flash'; flash.rotation.x = Math.PI / 2; flash.position.copy(position(effect.action)); flash.position.y += .4; flash.renderOrder = 25;
-      if (effect.victim && !models.has(effect.victim.id)) {
-        const victim = figure(effect.victim); victim.name = 'victim'; victim.position.copy(position(effect.victim)); effects.add(victim);
-      }
     }
     resize();
   }
@@ -223,6 +247,9 @@ export function createBoard(host, callbacks) {
     const w = container.clientWidth, h = container.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (overlay.width !== canvas.width || overlay.height !== canvas.height) {
+      overlay.width = canvas.width; overlay.height = canvas.height;
+    }
   }
   new ResizeObserver(resize).observe(container);
   const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
@@ -263,12 +290,42 @@ export function createBoard(host, callbacks) {
     else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); callbacks.level(THREE.MathUtils.clamp(activeLevel + (e.key === 'PageUp' ? 1 : -1), 0, 3)); }
     else if (e.key === 'Escape') callbacks.escape();
   });
-  renderer.setAnimationLoop(now => {
+  function screenPoint(world) {
+    const ndc = world.clone().project(camera);
+    return { x: (1 + ndc.x) * overlay.width / 2, y: (1 - ndc.y) * overlay.height / 2 };
+  }
+  function paintStrike(now) {
+    const reduced = reducedMotion.matches;
+    const t = reduced ? .63 : THREE.MathUtils.clamp((now - animationStart) / 1250, 0, 1);
+    const start = position(animation.actor), end = position(animation.action);
+    const direction = end.clone().sub(start).normalize();
+    const swing = THREE.MathUtils.clamp((t - .14) / .29, 0, 1);
+    const recovery = THREE.MathUtils.clamp((t - .43) / .34, 0, 1);
+    const hit = THREE.MathUtils.clamp((t - .43) / .57, 0, 1);
+    const attacker = models.get(animation.actor.id), victim = models.get(animation.victim?.id);
+    if (attacker && !reduced) {
+      const windup = Math.sin(Math.PI * Math.min(1, t / .23)) * -.18;
+      attacker.position.copy(start).addScaledVector(direction, windup + (animation.actor.t === 'bow' ? .08 : .50) * swing * (1 - recovery));
+    }
+    if (victim) {
+      if (!reduced) victim.position.copy(end).addScaledVector(direction, Math.sin(hit * Math.PI * 2) * (1 - hit) * .38);
+      if (victim.userData.fallen) victim.scale.setScalar(Math.max(.001, 1 - Math.max(0, hit - .13) * 1.9));
+    }
+    start.y += .73; end.y += .65;
+    const depth = -end.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    if (depth <= camera.near) return;
+    const unit = overlay.height * camera.projectionMatrix.elements[5] / (2 * depth);
+    drawStrike(ink, screenPoint(start), screenPoint(end), unit, animation.actor.t, t, reduced);
+    strikeVisible = true;
+  }
+  function drawFrame(now) {
     if (!container.getClientRects().length) return;
     controls.update();
+    camera.updateMatrixWorld();
+    if (strikeVisible) { ink.clearRect(0, 0, overlay.width, overlay.height); strikeVisible = false; }
     cursor.position.copy(position({ x: cursorX, y: cursorY, z: activeLevel })); cursor.position.y += .15;
     if (animation) {
-      const t = Math.min(1, (now - animationStart) / 600), eased = t * t * (3 - 2 * t);
+      const t = THREE.MathUtils.clamp((now - animationStart) / 600, 0, 1), eased = t * t * (3 - 2 * t);
       for (const mover of animation.movers) {
         const group = models.get(mover.before.id);
         if (group) {
@@ -280,20 +337,30 @@ export function createBoard(host, callbacks) {
           if (group.userData.fallen) group.scale.setScalar(Math.max(.001, 1 - Math.max(0, t - .7) / .3));
         }
       }
-      const bolt = effects.getObjectByName('bolt'), flash = effects.getObjectByName('flash'), victim = effects.getObjectByName('victim');
+      if (animation.action.kind === 'attack') paintStrike(now);
+      const bolt = effects.getObjectByName('bolt'), flash = effects.getObjectByName('flash');
       if (bolt) {
         bolt.position.lerpVectors(position(animation.actor), position(animation.action), eased); bolt.position.y += .55 + Math.sin(t * Math.PI) * .6; bolt.visible = t < 1;
         flash.scale.setScalar(.5 + t * 1.5); flash.material.opacity = t > .5 ? 1 - (t - .5) * 2 : 0;
-        if (victim) victim.scale.setScalar(Math.max(.001, 1 - Math.max(0, t - .7) / .3));
       }
     }
     const model = models.get(picked);
     if (model) model.userData.selectionRing.scale.setScalar(1 + Math.sin(now * .005) * .08);
     renderer.render(scene, camera);
-  });
+  }
+  if (!recording) renderer.setAnimationLoop(drawFrame);
   resize();
   return {
     update,
+    ...(recording && {
+      frame: drawFrame,
+      camera(angle, elevation, radius, x, y, z) {
+        controls.enableDamping = false;
+        controls.target.set(x, y, z);
+        camera.position.set(x + Math.sin(angle) * radius * Math.cos(elevation), y + radius * Math.sin(elevation), z + Math.cos(angle) * radius * Math.cos(elevation));
+        controls.update();
+      }
+    }),
     focus() { canvas.focus(); },
     rotate() { const offset = camera.position.clone().sub(controls.target); offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2); camera.position.copy(controls.target).add(offset); controls.update(); }
   };

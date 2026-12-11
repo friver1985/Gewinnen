@@ -18,7 +18,7 @@ export function createBoard(host, callbacks, { recording = false, clock = () => 
   container.className = 'webgl-board';
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
-  canvas.setAttribute('aria-label', 'ゲヴィネン立体盤。右ドラッグで回転、ホイールでズーム。矢印キーでマスを選びEnterで決定、PageUp・PageDownで段を変更。');
+  canvas.setAttribute('aria-label', 'ゲヴィンネン立体盤。右ドラッグで回転、ホイールでズーム。矢印キーでマスを選びEnterで決定、PageUp・PageDownで段を変更。');
   container.append(canvas);
   const overlay = document.createElement('canvas');
   overlay.className = 'strike-overlay'; overlay.setAttribute('aria-hidden', 'true');
@@ -288,7 +288,7 @@ export function createBoard(host, callbacks, { recording = false, clock = () => 
     if (directions[e.key]) {
       e.preventDefault(); const [x, y] = directions[e.key]; cursorX = THREE.MathUtils.clamp(cursorX + x, 0, 8); cursorY = THREE.MathUtils.clamp(cursorY + y, 0, 8);
       cursor.visible = true;
-      canvas.setAttribute('aria-label', `ゲヴィネン立体盤。選択マス ${'ABCDEFGHI'[cursorX]}${cursorY + 1}・${activeLevel ? '空中' + activeLevel : '地上'}`);
+      canvas.setAttribute('aria-label', `ゲヴィンネン立体盤。選択マス ${'ABCDEFGHI'[cursorX]}${cursorY + 1}・${activeLevel ? '空中' + activeLevel : '地上'}`);
     } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); callbacks.pick(cursorX, cursorY, activeLevel); }
     else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); callbacks.level(THREE.MathUtils.clamp(activeLevel + (e.key === 'PageUp' ? 1 : -1), 0, 3)); }
     else if (e.key === 'Escape') callbacks.escape();

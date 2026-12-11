@@ -234,6 +234,61 @@ test('treasure moves stay in camp and require an escort', () => {
   assert.equal(legal(g, treasure).length, 0);
 });
 
+test('either side can move the opposing treasure out of camp with its own escort', () => {
+  for (const side of [0, 1]) {
+    const g = makeGame({ ...defaults }, side);
+    const treasure = g.pieces.find(p => p.side !== side && p.t === 'treasure');
+    const home = g.pieces.find(p => p.side === side && p.t === 'treasure');
+    const escort = g.pieces.find(p => p.side === side && p.t === 'sword');
+    const defender = g.pieces.find(p => p.side !== side && p.t === 'sword');
+    const y = side === 0 ? 2 : 6, outside = side === 0 ? 3 : 5;
+    Object.assign(treasure, { x:4,y,z:0 });
+    Object.assign(escort, { x:3,y,z:0 });
+    g.pieces = [treasure,home,escort,defender];
+    const a = legal(g, treasure, false, side).find(a => a.kind === 'move' && a.x === 4 && a.y === outside && a.z === 0);
+    assert.ok(a);
+    apply(g,a,escort.id);
+    assert.equal(g.winner,side);
+    assert.equal(treasure.y,outside);
+    assert.equal(escort.x,4);
+    assert.equal(escort.y,y);
+    assert.ok(g.pieces.includes(treasure));
+    assert.match(g.events[0].message,/自陣外/);
+  }
+});
+
+test('opposing treasure cannot be moved without an adjacent piece of the acting side', () => {
+  const g = makeGame({ ...defaults });
+  const treasure = g.pieces.find(p => p.side === 1 && p.t === 'treasure');
+  assert.equal(legal(g,treasure,false,0).filter(a=>a.kind==='move').length,0);
+});
+
+test('moving an opposing treasure within its camp does not end the game', () => {
+  const g = makeGame({ ...defaults });
+  const treasure = g.pieces.find(p=>p.side===1 && p.t==='treasure');
+  const escort = g.pieces.find(p=>p.side===0 && p.t==='sword');
+  Object.assign(escort,{x:4,y:1,z:0});
+  const a = legal(g,treasure,false,0).find(a=>a.kind==='move' && a.x===4 && a.y===0 && a.z===1);
+  assert.ok(a);
+  apply(g,a,escort.id);
+  assert.equal(g.winner,null);
+  assert.equal(g.left,2);
+  assert.equal(escort.z,0);
+  assert.equal(escort.y,0);
+});
+
+test('saved games remain readable after treasure rule changes', () => {
+  const g = makeGame({ ...defaults });
+  const prior = context.localStorage.getItem;
+  context.localStorage.getItem = () => JSON.stringify(g);
+  try {
+    const saved = context.engine.readSaved();
+    assert.ok(saved);
+    assert.equal(saved.pieces.length,20);
+    assert.equal(saved.winner,null);
+  } finally { context.localStorage.getItem = prior; }
+});
+
 test('air destination wins over a ground piece overlapping it on screen', async () => {
   const { resolveBoardPick } = await import('../board-picking.mjs');
   const cell = { x: 4, y: 7, z: 1 };

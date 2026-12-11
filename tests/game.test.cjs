@@ -85,6 +85,40 @@ test('capturing a treasure ends the game', () => {
   damage(g, g.pieces.find(p => p.side === 1 && p.t === 'treasure'), 1);
   assert.equal(g.winner, 0);
 });
+
+test('defeating the last non-treasure piece wins without capturing the treasure', () => {
+  for (const side of [0, 1]) {
+    const g = makeGame({ ...defaults });
+    const last = g.pieces.find(p => p.side === side && p.t === 'sword');
+    g.pieces = g.pieces.filter(p => p.side !== side || p.t === 'treasure' || p.id === last.id);
+    damage(g, last, 5);
+    assert.equal(g.winner, null);
+    damage(g, last, 1);
+    assert.equal(g.winner, 1 - side);
+    assert.equal(g.pieces.filter(p => p.side === side).length, 1);
+    assert.ok(g.pieces.some(p => p.side === side && p.t === 'treasure'));
+  }
+});
+
+test('a trap eliminating the last escort ends the game with the right victory log', () => {
+  const g = makeGame({ ...defaults });
+  const last = g.pieces.find(p => p.side === 0 && p.t === 'sword');
+  g.pieces = g.pieces.filter(p => p.side !== 0 || p.t === 'treasure' || p.id === last.id);
+  last.hp = 2;
+  const move = legal(g, last).find(a => a.kind === 'move');
+  g.traps = [{ x: move.x, y: move.y, z: move.z, side: 1 }];
+  apply(g, move);
+  assert.equal(g.winner, 1);
+  assert.equal(g.turnNo, 1);
+  assert.match(g.events[0].message, /宝だけ/);
+});
+
+test('the game continues while another non-treasure piece survives', () => {
+  const g = makeGame({ ...defaults });
+  const p = g.pieces.find(p => p.side === 1 && p.t === 'sword');
+  damage(g, p, 6);
+  assert.equal(g.winner, null);
+});
 test('treasure moves stay in camp and require an escort', () => {
   const g = makeGame({ ...defaults });
   const treasure = g.pieces.find(p => p.side === 0 && p.t === 'treasure');

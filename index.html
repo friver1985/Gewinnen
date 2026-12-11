@@ -1449,7 +1449,7 @@ dialog h2 {
 <button id="audio" class="audio" aria-label="効果音をオンにする"></button>
 </div></header>
 <main class="wrap">
-<section class="intro"><div><div class="titles"><h1>ゲヴィネン</h1><span class="modepill" id="mode"></span></div><p>魔力を宿す駒を操り、相手の宝を奪いましょう。</p></div><button id="newgame" class="outlinebtn"><i data-icon="plus"></i>新しい対局</button></section>
+<section class="intro"><div><div class="titles"><h1>ゲヴィネン</h1><span class="modepill" id="mode"></span></div><p>相手の宝を奪うか、残る駒を宝だけにしましょう。</p></div><button id="newgame" class="outlinebtn"><i data-icon="plus"></i>新しい対局</button></section>
 <div class="layout">
 <section class="arena card" aria-label="対局盤">
 <div class="player topplayer"><div class="namegroup"><i class="army-dot black"></i><strong>黒陣営</strong><span class="tag" id="blacktag"></span></div><div class="view-switch" role="group" aria-label="盤の表示"><button id="isoBtn" aria-pressed="true"><i data-icon="layers"></i>立体</button><button id="flatBtn" aria-pressed="false"><i data-icon="board"></i>平面</button></div></div>
@@ -1675,6 +1675,10 @@ function readSaved() {
     if (![0, 1].every(side => side === 1 - g.winner && g.winner !== null || g.pieces.some(p => p.t === 'treasure' && p.side === side))) return null;
     if (!Array.isArray(g.traps) || !g.traps.every(t => validPosition(t) && inRange(t.side, 0, 1)) || !Array.isArray(g.events) || !g.events.every(e => e && typeof e.message === 'string') || !Number.isInteger(g.serial)) return null;
     if (g.last && (!validPosition(g.last.from) || !validPosition(g.last.to))) return null;
+    if (g.phase === 'play' && g.winner === null) {
+      for (const side of [0, 1]) settleDefeat(g, side);
+      if (g.winner !== null) record(g, SIDES[g.winner] + '陣営の勝利。' + victoryText(g));
+    }
     return g;
   } catch {
     return null;
@@ -1812,11 +1816,19 @@ function legal(g, p, placeTrap = false) {
   }
   return actions;
 }
+function settleDefeat(g, side) {
+  if (g.winner !== null) return;
+  const army = g.pieces.filter(p => p.side === side);
+  if (!army.some(p => p.t === 'treasure') || !army.some(p => p.t !== 'treasure')) g.winner = 1 - side;
+}
+function victoryText(g) {
+  return g.pieces.some(p => p.side === 1 - g.winner && p.t === 'treasure') ? '相手の駒を宝だけにしました。' : '相手の宝を奪いました。';
+}
 function damage(g, q, amount) {
   q.hp = Math.max(0, q.hp - amount);
   if (q.hp === 0) {
     g.pieces = g.pieces.filter(p => p.id !== q.id);
-    if (q.t === 'treasure') g.winner = 1 - q.side;
+    settleDefeat(g, q.side);
   }
 }
 function triggerTrap(g, p) {
@@ -1872,7 +1884,7 @@ function apply(g, a, escortId) {
   g.left--;
   record(g, msg);
   if (g.winner !== null) {
-    record(g, SIDES[g.winner] + '陣営が宝を奪い、勝利しました。');
+    record(g, SIDES[g.winner] + '陣営の勝利。' + victoryText(g));
     return;
   }
   if (!g.left) advance(g);
@@ -2542,7 +2554,7 @@ function render() {
   }, (_, i) => gem(setup || i < game.left)).join('') + '<b>' + (setup ? '魔石 ' + game.cfg.stones : game.left + ' / ' + cap) + '</b>';
   $('endturn').disabled = !!effect || isCpu();
   $('endturn').innerHTML = (effect ? '行動中…' : won ? 'もう一度遊ぶ' : setup ? '配置を確定する' : isCpu() ? 'CPUが思考中…' : '手番を終える') + icon('arrow');
-  const hint = won ? SIDES[game.winner] + '陣営が相手の宝を奪いました。' : setup ? '自陣の駒を選び、配置先を選んでください。' : isCpu() ? '黒陣営が次の手を考えています。' : p && p.side === side ? trapMode ? '罠を置くマスを選んでください。' : choices.length ? '移動先か対象の駒を選んでください。段も切り替えられます。' : 'この駒は行動できません。ほかの駒を選んでください。' : SIDES[side] + '陣営の駒を選んでください。';
+  const hint = won ? SIDES[game.winner] + '陣営の勝利。' + victoryText(game) : setup ? '自陣の駒を選び、配置先を選んでください。' : isCpu() ? '黒陣営が次の手を考えています。' : p && p.side === side ? trapMode ? '罠を置くマスを選んでください。' : choices.length ? '移動先か対象の駒を選んでください。段も切り替えられます。' : 'この駒は行動できません。ほかの駒を選んでください。' : SIDES[side] + '陣営の駒を選んでください。';
   $('hint').textContent = notice || hint;
   $('logcount').textContent = game.serial + ' 件';
   const history = $('history');
@@ -2586,7 +2598,7 @@ $('dialog').addEventListener('click', e => {
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog();
 });
 function showWin() {
-  modal('対局終了', '<h3>' + SIDES[game.winner] + '陣営の勝利</h3><p>第' + game.turnNo + '手番で相手の宝を奪いました。</p><div class="actions"><button class="outlinebtn" id="review">盤面を見る</button><button class="solidbtn" id="again">新しい対局</button></div>');
+  modal('対局終了', '<h3>' + SIDES[game.winner] + '陣営の勝利</h3><p>第' + game.turnNo + '手番で' + victoryText(game) + '</p><div class="actions"><button class="outlinebtn" id="review">盤面を見る</button><button class="solidbtn" id="again">新しい対局</button></div>');
   $('review').onclick = closeDialog;
   $('again').onclick = newGame;
 }
@@ -2635,7 +2647,7 @@ function newGame() {
 }
 function guide() {
   const rows = Object.entries(TYPES).map(([t, r]) => coin(t, 0) + '<span><b>' + r.name + '</b>　' + r.short + '</span>').join('');
-  modal('遊び方', '<h3>相手の宝を奪う</h3><p>白と黒が交互に駒を操作します。敵の宝の魔力を0にした陣営の勝利です。</p><h3>ひと手の進め方</h3><ol><li>自陣営の駒を選ぶと、動けるマスに緑の点、攻撃できる敵に赤い枠が付きます。</li><li>行き先か敵を選んで1行動を使います。同じ駒を続けて動かせます。立体表示では地上と空中3段が重なり、選択中の段が色付きで表示されます。盤の下の段ボタンで移動先や攻撃対象の段を選んでください。右ドラッグ（タッチでは1本指）で視点を自由に回転し、ホイール（2本指のピンチ）で拡大・縮小できます。空中の駒は全段表示され、駒名と地上への補助線で位置を確認できます。空中の駒や移動候補を直接選ぶこともできます。「視点を回転」で90度ずつ回せます。平面表示では盤上部の段メニューを使います。</li><li>行動を使い切ると相手の手番です。「手番を終える」で早めに交代できます。</li></ol><details open><summary>駒の役割</summary><div class="rulegrid">' + rows + '</div><p>宝は隣り合う味方を1枚伴い、自陣の3列内を動きます。護衛は宝が離れたマスに入ります。</p></details><details><summary>盤面と戦闘</summary><p>盤は9×9マスで、地上と空中3段がつながっています。縦・横・上下への移動をそれぞれ1マスと数えます。距離は「横の差＋縦の差＋段差」です。同じ段の斜め隣は縦1＋横1で距離2となります。射程も同じ数え方です。移動は空きマスを通り、攻撃は射程内の敵にその場から届きます。</p><p>攻撃力は配分値に武器の倍率を掛けた値です。防御力を超えた分だけ敵の魔力が減り、0になるとその駒は盤を去ります。取った駒は再利用できません。</p></details><details><summary>このHTML版の対局設定</summary><p>初期設定は資料にある初対戦の配置を使った魔石1個の対局です。資料で数値が示されていない部分には、この版の取り決めを使っています。</p><ul><li>宝の魔力は1、防御力は0です。ほかの駒の魔力は6で、攻撃・防御・速さに合計7を配分します。</li><li>1手番の行動数は魔石の数＋2です。2個で文官、3個で補給、4個で弓、5個で槍を追加します。</li><li>文官は同じ段の隣に罠を1つ置けます。敵が踏むと魔力が2減り、罠は消えます。補給は隣の味方の魔力を3回復します。</li><li>宝が自陣を出る反則は、移動候補から除いています。宝を移動するときは護衛を選べます。</li></ul></details><details><summary>操作と保存</summary><p>盤にキーボードのフォーカスを合わせ、矢印キーでマスを移動し、Enterまたはスペースで選べます。Escで選択を解除します。対局は操作ごとにこのブラウザに保存されます。</p></details><div class="actions"><button class="solidbtn" id="return">対局に戻る</button></div>');
+  modal('遊び方', '<h3>勝利条件</h3><p>白と黒が交互に駒を操作します。敵の宝の魔力を0にするか、敵の宝以外の駒をすべて取り、宝だけにすると勝利です。</p><h3>ひと手の進め方</h3><ol><li>自陣営の駒を選ぶと、動けるマスに緑の点、攻撃できる敵に赤い枠が付きます。</li><li>行き先か敵を選んで1行動を使います。同じ駒を続けて動かせます。立体表示では地上と空中3段が重なり、選択中の段が色付きで表示されます。盤の下の段ボタンで移動先や攻撃対象の段を選んでください。右ドラッグ（タッチでは1本指）で視点を自由に回転し、ホイール（2本指のピンチ）で拡大・縮小できます。空中の駒は全段表示され、駒名と地上への補助線で位置を確認できます。空中の駒や移動候補を直接選ぶこともできます。「視点を回転」で90度ずつ回せます。平面表示では盤上部の段メニューを使います。</li><li>行動を使い切ると相手の手番です。「手番を終える」で早めに交代できます。</li></ol><details open><summary>駒の役割</summary><div class="rulegrid">' + rows + '</div><p>宝は隣り合う味方を1枚伴い、自陣の3列内を動きます。護衛は宝が離れたマスに入ります。</p></details><details><summary>盤面と戦闘</summary><p>盤は9×9マスで、地上と空中3段がつながっています。縦・横・上下への移動をそれぞれ1マスと数えます。距離は「横の差＋縦の差＋段差」です。同じ段の斜め隣は縦1＋横1で距離2となります。射程も同じ数え方です。移動は空きマスを通り、攻撃は射程内の敵にその場から届きます。</p><p>攻撃力は配分値に武器の倍率を掛けた値です。防御力を超えた分だけ敵の魔力が減り、0になるとその駒は盤を去ります。取った駒は再利用できません。</p></details><details><summary>このHTML版の対局設定</summary><p>初期設定は資料にある初対戦の配置を使った魔石1個の対局です。資料で数値が示されていない部分には、この版の取り決めを使っています。</p><ul><li>宝の魔力は1、防御力は0です。ほかの駒の魔力は6で、攻撃・防御・速さに合計7を配分します。</li><li>1手番の行動数は魔石の数＋2です。2個で文官、3個で補給、4個で弓、5個で槍を追加します。</li><li>文官は同じ段の隣に罠を1つ置けます。敵が踏むと魔力が2減り、罠は消えます。補給は隣の味方の魔力を3回復します。</li><li>宝が自陣を出る反則は、移動候補から除いています。宝を移動するときは護衛を選べます。</li></ul></details><details><summary>操作と保存</summary><p>盤にキーボードのフォーカスを合わせ、矢印キーでマスを移動し、Enterまたはスペースで選べます。Escで選択を解除します。対局は操作ごとにこのブラウザに保存されます。</p></details><div class="actions"><button class="solidbtn" id="return">対局に戻る</button></div>');
   $('return').onclick = closeDialog;
 }
 function pickCell(i) {

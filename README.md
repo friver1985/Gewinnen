@@ -17,6 +17,8 @@
 
 資料で数値が定義されていない部分は、ゲーム内「このHTML版の対局設定」に記載した取り決めを使用します。
 
+距離は`max(横の差, 縦の差) + 段差`です。同じ段では斜めも1マス、上下は1段につき追加で1マスを使います。移動・射程・護衛・回復に共通の数え方を使用します。
+
 ## GitHub Pages
 
 GitHubの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に設定します。

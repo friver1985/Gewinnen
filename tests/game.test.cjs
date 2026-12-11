@@ -6,8 +6,41 @@ const html = readFileSync(require('node:path').join(__dirname, '../index.html'),
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new vm.Script(script);
 const context = vm.createContext({ document: { querySelectorAll: () => [] }, localStorage: { getItem: () => null } });
-vm.runInContext(script.slice(0, script.indexOf('// Orthographic projection.')) + '\nthis.engine = { makeGame, defaults, legal, apply, damage, readSaved };', context);
+vm.runInContext(script.slice(0, script.indexOf('// Orthographic projection.')) + '\nthis.engine = { makeGame, defaults, legal, apply, damage, readSaved, distance, neighbors, escorts };', context);
 const { makeGame, defaults, legal, apply, damage } = context.engine;
+
+test('height is added to horizontal distance instead of sharing a step', () => {
+  const { distance, neighbors } = context.engine;
+  const p = { x: 4, y: 4, z: 0 };
+  assert.equal(distance(p, { x: 7, y: 6, z: 3 }), 6);
+  assert.equal(distance(p, { x: 5, y: 5, z: 0 }), 1);
+  assert.equal(distance(p, { x: 4, y: 4, z: 1 }), 1);
+  assert.equal(distance(p, { x: 5, y: 4, z: 1 }), 2);
+  const points = [];
+  neighbors(p, (x, y, z) => points.push({ x, y, z }));
+  assert.equal(points.length, 9);
+  assert.ok(points.every(q => distance(p, q) === 1));
+});
+test('speed one permits vertical ascent but not a diagonal ascent', () => {
+  const g = makeGame({ ...defaults });
+  const p = g.pieces.find(p => p.t === 'sword' && p.side === 0);
+  const moves = legal(g, p).filter(a => a.kind === 'move');
+  assert.ok(moves.some(a => a.x === p.x && a.y === p.y && a.z === 1));
+  assert.ok(!moves.some(a => a.z === 1 && (a.x !== p.x || a.y !== p.y)));
+});
+test('bow range adds floor changes to horizontal range', () => {
+  const g = makeGame({ ...defaults });
+  const bow = g.pieces.find(p => p.t === 'bow' && p.side === 0);
+  const enemy = g.pieces.find(p => p.t === 'sword' && p.side === 1);
+  Object.assign(bow, { x: 4, y: 4, z: 0 });
+  g.pieces = [bow, enemy];
+  Object.assign(enemy, { x: 7, y: 4, z: 1 });
+  assert.ok(!legal(g, bow).some(a => a.kind === 'attack'));
+  Object.assign(enemy, { x: 6, y: 4, z: 1 });
+  assert.ok(legal(g, bow).some(a => a.kind === 'attack'));
+  Object.assign(enemy, { x: 4, y: 4, z: 3 });
+  assert.ok(legal(g, bow).some(a => a.kind === 'attack'));
+});
 
 test('all difficulty levels have unique initial positions and two treasures', () => {
   for (let stones = 1; stones <= 5; stones++) {

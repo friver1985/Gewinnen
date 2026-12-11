@@ -6,8 +6,18 @@ const html = readFileSync(require('node:path').join(__dirname, '../index.html'),
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new vm.Script(script);
 const context = vm.createContext({ document: { querySelectorAll: () => [] }, localStorage: { getItem: () => null } });
-vm.runInContext(script.slice(0, script.indexOf('// Orthographic projection.')) + '\nthis.engine = { makeGame, defaults, legal, apply, damage, readSaved, distance, neighbors, escorts };', context);
+vm.runInContext(script.slice(0, script.indexOf('// Orthographic projection.')) + '\nthis.engine = { makeGame, defaults, legal, apply, damage, readSaved, distance, neighbors, escorts, isDarkTile };', context);
 const { makeGame, defaults, legal, apply, damage } = context.engine;
+
+test('the reference board has opposite check patterns in the camps and three plain middle ranks', () => {
+  const rows = Array.from({ length: 9 }, (_, y) =>
+    Array.from({ length: 9 }, (_, x) => context.engine.isDarkTile(x, y) ? '#' : '.').join(''));
+  assert.deepEqual(rows, [
+    '#.#.#.#.#', '.#.#.#.#.', '#.#.#.#.#',
+    '.........', '.........', '.........',
+    '.#.#.#.#.', '#.#.#.#.#', '.#.#.#.#.'
+  ]);
+});
 
 test('horizontal, vertical and floor differences each consume distance', () => {
   const { distance, neighbors } = context.engine;

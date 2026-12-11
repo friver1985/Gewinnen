@@ -79,11 +79,14 @@ export function createBoard(host, callbacks, { recording = false, clock = () => 
   const effects = new THREE.Group();
   scene.add(tiles, pieces, markers, effects);
   const tileGeo = new THREE.BoxGeometry(.985, .065, .985);
-  const tileMats = [material(0xe7d9b8), material(0x52677f)];
+  const lightTile = material(0xe7d9b8), darkTile = material(0x52677f);
   for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
-    const tile = mesh(tileGeo, tileMats[(x + y) % 2], tiles, x - 4, 0, y - 4);
+    const tile = mesh(tileGeo, callbacks.isDarkTile(x, y) ? darkTile : lightTile, tiles, x - 4, 0, y - 4);
     tile.userData.cell = { x, y, z: 0 };
   }
+  const groundGrid = new THREE.GridHelper(9, 9, 0x786f60, 0x786f60);
+  groundGrid.position.y = .034;
+  scene.add(groundGrid);
   const grids = [];
   for (let z = 1; z < 4; z++) {
     const grid = new THREE.GridHelper(9, 9, 0xe2bf7a, 0x7babb8);

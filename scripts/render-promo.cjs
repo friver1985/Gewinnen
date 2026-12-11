@@ -8,7 +8,7 @@ const work = path.join(root, 'media', 'recording');
 fs.mkdirSync(work, { recursive: true });
 const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 const core = source.slice(0, source.indexOf('// Orthographic projection.'));
-fs.writeFileSync(path.join(work, 'engine.js'), `window.demoEngine = new Function('document','localStorage',${JSON.stringify(core + '\nreturn { makeGame, defaults, legal, apply, advance, escorts };')})({querySelectorAll:()=>[]},{getItem:()=>null});\n`);
+fs.writeFileSync(path.join(work, 'engine.js'), `window.demoEngine = new Function('document','localStorage',${JSON.stringify(core + '\nreturn { makeGame, defaults, legal, apply, advance, escorts, isDarkTile };')})({querySelectorAll:()=>[]},{getItem:()=>null});\n`);
 const previewFrames = [0, 20, 53, 75, 124, 172, 213, 258, 292, 315, 360];
 
 const mime = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.png':'image/png' };

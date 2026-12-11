@@ -4,7 +4,7 @@ import { drawVictory } from '../../board-effects.mjs';
 const E = window.demoEngine;
 const stage = document.querySelector('#stage');
 let videoTime = 0;
-const board = createBoard(stage, { pick() {}, level() {}, escape() {} }, { recording: true, clock: () => videoTime });
+const board = createBoard(stage, { isDarkTile: E.isDarkTile, pick() {}, level() {}, escape() {} }, { recording: true, clock: () => videoTime });
 const source = stage.querySelector('canvas');
 const strike = stage.querySelector('.strike-overlay');
 const output = document.querySelector('#output'), ctx = output.getContext('2d');

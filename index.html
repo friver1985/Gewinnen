@@ -485,19 +485,11 @@ svg.icon {
   background-image:linear-gradient(145deg,#b4bfcd26,transparent 55%,#384a682b),repeating-linear-gradient(5deg,transparent 0 4px,#35475d0f 5px,transparent 6px 10px);
 }
 
-.cell.mid {
-  background-color:#eee6d5;
-}
-
-.cell.mid.alt {
-  background-color:#e8dfcc;
-}
-
 .cell.upper {
   background-color:#e0e6e6;
 }
 
-.cell.upper.alt {
+.cell.upper-dark {
   background-color:#cbd6d9;
 }
 
@@ -1743,6 +1735,10 @@ const pieceBy = id => game.pieces.find(p => p.id === id);
 const square = p => LETTERS[p.x] + (p.y + 1) + (p.z ? '（空中' + p.z + '段）' : '');
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z);
 function inCamp(side, y) { return side === 0 ? y >= 6 : y <= 2; }
+function isDarkTile(x, y) {
+  const even = (x + y) % 2 === 0;
+  return inCamp(1, y) ? even : inCamp(0, y) && !even;
+}
 const posKey = (x, y, z) => (z * 9 + y) * 9 + x;
 const isCpu = () => game.cfg.mode === 'cpu' && game.turn === 1 && game.phase === 'play' && game.winner === null;
 const actingSide = () => game.phase === 'setup' ? game.setupSide : game.turn;
@@ -2015,10 +2011,8 @@ function isoTiles(z, choices, active) {
   const marks = new Map(choices.filter(a => a.z === z).map(a => [a.y * 9 + a.x, a]));
   let out = '';
   for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
-    const i = y * 9 + x,
-      even = (x + y) % 2 === 0,
-      mid = y >= 3 && y < 6;
-    const color = z ? even ? '#b7d3d1' : '#a0bfbe' : mid ? even ? '#e2d5b5' : '#ebdfc4' : even ? '#66798b' : '#e8dbbb';
+    const i = y * 9 + x, dark = isDarkTile(x, y);
+    const color = z ? (dark ? '#a0bfbe' : '#b7d3d1') : (dark ? '#66798b' : '#e8dbbb');
     const p = at(game, x, y, z),
       a = marks.get(i),
       chosen = p && p.id === selected;
@@ -2514,11 +2508,10 @@ function renderBoard(p, choices) {
     const i = y * 9 + x,
       q = at(game, x, y, view),
       a = marked.get(i),
-      camp = y < 3 || y > 5,
-      even = (x + y) % 2 === 0,
+      dark = isDarkTile(x, y),
       trap = game.traps.some(t => t.x === x && t.y === y && t.z === view);
     const showPiece = q && !effect?.hidden.has(q.id);
-    const cls = ['cell', view ? 'upper' : camp ? even ? 'cool' : '' : 'mid', even ? 'alt' : ''];
+    const cls = ['cell', view ? (dark ? 'upper-dark' : 'upper') : (dark ? 'cool' : '')];
     if (q?.id === selected) cls.push('selected');
     if (a) cls.push(a.kind === 'attack' ? 'attack' : a.kind === 'heal' ? 'heal' : 'move');
     if (q && q.hp < q.max) cls.push('wounded');
@@ -2826,8 +2819,9 @@ audioUI();
 render();
 queueCpu();
 // The flat board and SVG remain available when WebGL cannot be initialized.
-import('./three-board.mjs?v=20261211-battle').then(({ createBoard }) => {
+import('./three-board.mjs?v=20261211-camps').then(({ createBoard }) => {
   threeBoard = createBoard(document.querySelector('.theater'), {
+    isDarkTile,
     pick(x, y, z) { if (effect) return; view = z; pickCell(y * 9 + x); },
     level: showLevel,
     escape() { clearPick(); render(); }

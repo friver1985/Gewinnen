@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
+import { resolveBoardPick } from './board-picking.mjs';
 
 const names = { treasure: '宝', sword: '剣', lance: '槍', bow: '弓', clerk: '文官', supply: '補給' };
 const height = 1.85;
@@ -36,7 +37,7 @@ export function createBoard(host, callbacks) {
   controls.maxDistance = 33;
   controls.minPolarAngle = .15;
   controls.maxPolarAngle = Math.PI * .49;
-  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+  controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   scene.add(new THREE.HemisphereLight(0xe1f5ff, 0x344358, 2.4));
   const light = new THREE.DirectionalLight(0xffe4b4, 3.2);
@@ -90,6 +91,13 @@ export function createBoard(host, callbacks) {
   const pickPlane = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
   pickPlane.rotation.x = -Math.PI / 2;
   scene.add(pickPlane);
+  const activeDeck = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: 0x7dbfc9, transparent: true, opacity: .08, side: THREE.DoubleSide, depthWrite: false }));
+  activeDeck.rotation.x = -Math.PI / 2; scene.add(activeDeck);
+  const levelHint = document.createElement('div');
+  levelHint.className = 'level-hint';
+  const verticalActions = document.createElement('div');
+  verticalActions.className = 'vertical-actions';
+  container.append(levelHint, verticalActions);
 
   const textures = new Map();
   function label(text, color = '#fff1cc') {
@@ -160,10 +168,26 @@ export function createBoard(host, callbacks) {
       child.traverse(o => { o.geometry?.dispose(); if (o.material && ![gold, white, black, steel].includes(o.material)) o.material.dispose(); });
     }
   }
-  let state, activeLevel = 0, picked = null, animation = null, animationStart = 0;
+  let state, activeLevel = 0, picked = null, activeChoices = [], animation = null, animationStart = 0;
   function update(game, choices, selected, level, effect) {
     state = game; activeLevel = level; picked = selected;
+    activeChoices = choices;
     pickPlane.position.y = level * height;
+    activeDeck.position.y = level * height + .035; activeDeck.visible = level > 0;
+    levelHint.textContent = '操作する段：' + (level ? '空中' + level + '段' : '地上') + (selected ? ' · 緑のマスをクリックして移動' : ' · 駒を選択してください');
+    verticalActions.replaceChildren();
+    const selectedPiece = game.pieces.find(p => p.id === selected);
+    if (selectedPiece && !effect) {
+      for (const dz of [1, -1]) {
+        const action = choices.find(a => a.kind === 'move' && a.x === selectedPiece.x && a.y === selectedPiece.y && a.z === selectedPiece.z + dz);
+        if (!action) continue;
+        const button = document.createElement('button');
+        button.className = 'vertical-move';
+        button.textContent = (dz > 0 ? '真上へ上昇' : '真下へ下降') + '（' + (action.z ? '空中' + action.z + '段' : '地上') + '）';
+        button.onclick = () => callbacks.pick(action.x, action.y, action.z);
+        verticalActions.append(button);
+      }
+    }
     grids.forEach((grid, i) => { grid.material.opacity = i + 1 === level ? .65 : .20; });
     clear(pieces); clear(markers); clear(effects); models.clear();
     for (const p of game.pieces) {
@@ -178,7 +202,10 @@ export function createBoard(host, callbacks) {
       }
     }
     for (const a of choices) {
+      if (a.z !== level) continue;
       const color = a.kind === 'attack' ? 0xff826c : a.kind === 'heal' ? 0x8ef2b8 : 0x63e5c2;
+      const tile = new THREE.Mesh(new THREE.PlaneGeometry(.90, .90), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false }));
+      tile.rotation.x = -Math.PI / 2; tile.position.copy(position(a)); tile.position.y += .075; markers.add(tile);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(.30, .045, 8, 32), new THREE.MeshBasicMaterial({ color, depthTest: false }));
       ring.rotation.x = Math.PI / 2; ring.position.copy(position(a)); ring.position.y += .10;
       ring.renderOrder = 12; ring.userData.cell = a; markers.add(ring);
@@ -219,16 +246,16 @@ export function createBoard(host, callbacks) {
     const rect = canvas.getBoundingClientRect();
     pointer.set((e.clientX - rect.left) / rect.width * 2 - 1, -(e.clientY - rect.top) / rect.height * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects([...markers.children.filter(o => o.userData.cell), ...pieces.children], true);
-    for (const hit of hits) {
-      const p = hit.object.userData.piece || hit.object.userData.cell;
-      if (p) { callbacks.pick(p.x, p.y, p.z); return; }
-    }
+    scene.updateMatrixWorld(true);
     const hit = raycaster.intersectObject(pickPlane)[0];
+    let cell = null;
     if (hit) {
       const x = Math.floor(hit.point.x + 4.5), y = Math.floor(hit.point.z + 4.5);
-      if (x >= 0 && x < 9 && y >= 0 && y < 9) callbacks.pick(x, y, activeLevel);
+      if (x >= 0 && x < 9 && y >= 0 && y < 9) cell = { x, y, z: activeLevel };
     }
+    const pieceHits = raycaster.intersectObjects(pieces.children, true).map(h => h.object.userData.piece).filter(Boolean);
+    const target = resolveBoardPick({ cell, choices: activeChoices, pieceHits, selected: picked, level: activeLevel });
+    if (target) callbacks.pick(target.x, target.y, target.z);
   });
   let cursorX = 4, cursorY = 8;
   const cursor = new THREE.Mesh(new THREE.TorusGeometry(.46, .022, 8, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));

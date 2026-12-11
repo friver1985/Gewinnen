@@ -45,3 +45,25 @@ test('treasure moves stay in camp and require an escort', () => {
   g.pieces = [treasure];
   assert.equal(legal(g, treasure).length, 0);
 });
+
+test('air destination wins over a ground piece overlapping it on screen', async () => {
+  const { resolveBoardPick } = await import('../board-picking.mjs');
+  const cell = { x: 4, y: 7, z: 1 };
+  const target = resolveBoardPick({ cell, choices: [{ ...cell, kind: 'move' }], pieceHits: [{ x: 4, y: 8, z: 0 }], selected: 'white-sword', level: 1 });
+  assert.deepEqual(target, cell);
+});
+test('an empty area inside an air destination is clickable without hitting its ring', async () => {
+  const { resolveBoardPick } = await import('../board-picking.mjs');
+  const cell = { x: 3, y: 6, z: 2 };
+  assert.deepEqual(resolveBoardPick({ cell, choices: [{ ...cell, kind: 'move' }], pieceHits: [], selected: 'white-sword', level: 2 }), cell);
+});
+test('other floors do not intercept the selected destination floor', async () => {
+  const { resolveBoardPick } = await import('../board-picking.mjs');
+  const cell = { x: 3, y: 6, z: 1 };
+  assert.deepEqual(resolveBoardPick({ cell, choices: [], pieceHits: [{ x: 4, y: 6, z: 0 }], selected: 'white-sword', level: 1 }), cell);
+});
+test('unselected airborne pieces can still be selected directly', async () => {
+  const { resolveBoardPick } = await import('../board-picking.mjs');
+  const p = { x: 4, y: 7, z: 2 };
+  assert.equal(resolveBoardPick({ cell: { x: 4, y: 8, z: 0 }, choices: [], pieceHits: [p], selected: null, level: 0 }), p);
+});

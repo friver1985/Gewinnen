@@ -2775,7 +2775,7 @@ audioUI();
 render();
 queueCpu();
 // The flat board and SVG remain available when WebGL cannot be initialized.
-import('./three-board.mjs').then(({ createBoard }) => {
+import('./three-board.mjs?v=20261211-airfix').then(({ createBoard }) => {
   threeBoard = createBoard(document.querySelector('.theater'), {
     pick(x, y, z) { if (effect) return; view = z; pickCell(y * 9 + x); },
     level: showLevel,
